@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Check, Clock, Fuel, Gauge, Palette, Settings2, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, Clock, Gauge, Palette, Settings2, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import CarImage from '../../components/ui/CarImage'
 import Badge from '../../components/ui/Badge'
@@ -23,7 +23,6 @@ export default function CarDetails() {
   const specs = [
     { icon: Users, label: 'Seats', value: `${car.seats} passengers` },
     { icon: Settings2, label: 'Transmission', value: car.transmission },
-    { icon: Fuel, label: 'Fuel', value: car.fuel },
     { icon: Palette, label: 'Color', value: car.color },
     { icon: Gauge, label: 'Category', value: car.category },
     { icon: CalendarDays, label: 'Year', value: car.year },

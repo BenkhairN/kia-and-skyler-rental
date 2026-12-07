@@ -335,7 +335,6 @@ export default function Bookings() {
             <div><span>Phone</span><strong>{viewing.customerPhone}</strong></div>
             <div><span>Email</span><strong>{viewing.customerEmail || '-'}</strong></div>
             <div><span>Vehicle</span><strong>{viewingCar ? `${viewingCar.year} ${viewingCar.name}` : 'Removed vehicle'}</strong></div>
-            <div><span>Plate</span><strong>{viewingCar?.plate || '-'}</strong></div>
             <div><span>Pick-up</span><strong>{formatDate(viewing.pickupDate)}</strong></div>
             <div><span>Return</span><strong>{formatDate(viewing.returnDate)}</strong></div>
             <div className="span-2"><span>Pick-up location</span><strong>{viewing.pickupLocation}</strong></div>
@@ -370,7 +369,7 @@ export default function Bookings() {
             <label>Vehicle</label>
             <select className="select" value={form.carId} onChange={set('carId')}>
               <option value="">Select a vehicle</option>
-              {cars.map((c) => <option key={c.id} value={c.id}>{c.year} {c.name} ({c.plate}) - {formatCurrency(c.dailyRate)}/day</option>)}
+              {cars.map((c) => <option key={c.id} value={c.id}>{c.year} {c.name} - {formatCurrency(c.dailyRate)}/day</option>)}
             </select>
             {errors.carId && <span className="form-error">{errors.carId}</span>}
           </div>

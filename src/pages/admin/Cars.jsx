@@ -15,10 +15,8 @@ const emptyCar = {
   year: new Date().getFullYear(),
   category: 'Sedan',
   color: '',
-  plate: '',
   seats: 5,
   transmission: 'Automatic',
-  fuel: 'Gasoline',
   dailyRate: 70,
   status: 'available',
   image: '',
@@ -43,7 +41,7 @@ export default function Cars() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return cars.filter((c) => {
-      const matchQ = !q || `${c.name} ${c.year} ${c.plate} ${c.color}`.toLowerCase().includes(q)
+      const matchQ = !q || `${c.name} ${c.year} ${c.color}`.toLowerCase().includes(q)
       const matchS = status === 'all' || carDisplayStatus(c, bookings) === status
       return matchQ && matchS
     })
@@ -72,7 +70,6 @@ export default function Cars() {
     e.preventDefault()
     const next = {}
     if (!form.name.trim()) next.name = 'Model name is required.'
-    if (!form.plate.trim()) next.plate = 'License plate is required.'
     if (Number(form.dailyRate) <= 0) next.dailyRate = 'Enter a daily rate.'
     setErrors(next)
     if (Object.keys(next).length || saving) return
@@ -98,7 +95,7 @@ export default function Cars() {
       }
       close()
     } catch (err) {
-      toast(err.message?.includes('plate') ? 'A vehicle with that license plate already exists.' : `Could not save: ${err.message}`, 'error')
+      toast(`Could not save: ${err.message}`, 'error')
     } finally {
       setSaving(false)
     }
@@ -131,7 +128,7 @@ export default function Cars() {
         <div className="toolbar">
           <div className="input-icon">
             <Search size={16} />
-            <input className="input" placeholder="Search model, plate or color" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="input" placeholder="Search model or color" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           <select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="all">All statuses</option>
@@ -155,7 +152,6 @@ export default function Cars() {
               <thead>
                 <tr>
                   <th>Vehicle</th>
-                  <th>Plate</th>
                   <th>Category</th>
                   <th>Seats</th>
                   <th>Rate</th>
@@ -182,7 +178,6 @@ export default function Cars() {
                         </div>
                       </div>
                     </td>
-                    <td className="td-muted">{car.plate}</td>
                     <td className="td-muted">{car.category}</td>
                     <td className="td-muted">{car.seats}</td>
                     <td className="td-strong">{formatCurrency(car.dailyRate)}<span className="td-muted">/day</span></td>
@@ -252,11 +247,6 @@ export default function Cars() {
             <input className="input" value={form.color} onChange={set('color')} placeholder="Midnight Blue" />
           </div>
           <div className="field">
-            <label>License plate</label>
-            <input className="input" value={form.plate} onChange={set('plate')} placeholder="GB-0000" />
-            {errors.plate && <span className="form-error">{errors.plate}</span>}
-          </div>
-          <div className="field">
             <label>Seats</label>
             <input className="input" type="number" min="2" max="15" value={form.seats} onChange={set('seats')} />
           </div>
@@ -265,15 +255,6 @@ export default function Cars() {
             <select className="select" value={form.transmission} onChange={set('transmission')}>
               <option>Automatic</option>
               <option>Manual</option>
-            </select>
-          </div>
-          <div className="field">
-            <label>Fuel</label>
-            <select className="select" value={form.fuel} onChange={set('fuel')}>
-              <option>Gasoline</option>
-              <option>Diesel</option>
-              <option>Hybrid</option>
-              <option>Electric</option>
             </select>
           </div>
           <div className="field">
@@ -301,7 +282,7 @@ export default function Cars() {
       <ConfirmDialog
         open={Boolean(deleting)}
         title="Remove vehicle"
-        message={deleting ? `Remove the ${deleting.year} ${deleting.name} (${deleting.plate}) from the fleet? Existing bookings will keep their records.` : ''}
+        message={deleting ? `Remove the ${deleting.year} ${deleting.name} from the fleet? Existing bookings will keep their records.` : ''}
         confirmLabel="Remove"
         onConfirm={confirmDelete}
         onClose={() => setDeleting(null)}

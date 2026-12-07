@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Fuel, Settings2, Users } from 'lucide-react'
+import { Settings2, Users } from 'lucide-react'
 import CarImage from '../ui/CarImage'
 import Badge from '../ui/Badge'
 import { carDisplayStatus, formatCurrency } from '../../utils/format'
@@ -34,7 +34,6 @@ export default function CarCard({ car }) {
         <ul className="car-specs">
           <li><Users size={15} /> {car.seats} seats</li>
           <li><Settings2 size={15} /> {car.transmission}</li>
-          <li><Fuel size={15} /> {car.fuel}</li>
         </ul>
 
         <div className="car-card-actions">
