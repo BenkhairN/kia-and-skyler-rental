@@ -23,7 +23,7 @@ export const carToRow = (c) => ({
   year: Number(c.year),
   category: c.category,
   color: c.color || '',
-  plate: '',
+  plate: c.plate || `UNSET-${crypto.randomUUID().slice(0, 8)}`,
   seats: Number(c.seats),
   transmission: c.transmission,
   fuel: 'Gasoline',
