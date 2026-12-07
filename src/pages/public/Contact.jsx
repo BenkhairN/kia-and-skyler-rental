@@ -45,11 +45,11 @@ export default function Contact() {
             <p>Reserve in under a minute — we confirm by phone or email.</p>
           </div>
           <div className="cta-band-actions">
-            <a href={settings.phoneHref} className="btn btn-outline btn-lg">
+            <a href={settings.phoneHref} className="btn btn-ghost btn-lg">
               <Phone size={18} />
               Call {settings.phone}
             </a>
-            <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-outline btn-lg">
+            <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-ghost btn-lg">
               <MessageCircle size={18} />
               WhatsApp
             </a>

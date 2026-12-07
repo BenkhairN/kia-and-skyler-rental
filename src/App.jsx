@@ -1,4 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { DataProvider } from './context/DataContext'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
@@ -13,6 +15,8 @@ import BookingStatus from './pages/public/BookingStatus'
 import Faq from './pages/public/Faq'
 import About from './pages/public/About'
 import Contact from './pages/public/Contact'
+import Privacy from './pages/public/Privacy'
+import Terms from './pages/public/Terms'
 import NotFound from './pages/public/NotFound'
 import Login from './pages/admin/Login'
 import Dashboard from './pages/admin/Dashboard'
@@ -40,6 +44,8 @@ export default function App() {
                   <Route path="/faq" element={<Faq />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
 
@@ -57,6 +63,8 @@ export default function App() {
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Route>
               </Routes>
+            <Analytics />
+            <SpeedInsights />
             </ToastProvider>
           </DataProvider>
         </AuthProvider>

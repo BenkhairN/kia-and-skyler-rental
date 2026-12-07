@@ -13,6 +13,8 @@
   display: inline-flex;
   flex-direction: column;
   line-height: 1;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .logo-script {
@@ -616,6 +618,25 @@
   font-size: 16px;
 }
 
+/* Legal pages */
+.legal-page h3 {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.legal-page h3:first-child {
+  margin-top: 0;
+}
+
+.legal-page p {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.legal-page a {
+  color: var(--gold-400);
+}
+
 /* Car details */
 .details-grid {
   display: grid;
@@ -1106,6 +1127,10 @@
 
   .nav-toggle {
     display: inline-flex;
+  }
+
+  .logo-img {
+    height: 36px;
   }
 
   .hero {
@@ -1721,6 +1746,10 @@
 }
 
 @media (max-width: 760px) {
+  .nav-links {
+    position: fixed;
+  }
+
   .nav-pill {
     display: none;
   }
@@ -1859,6 +1888,8 @@
   display: block;
   height: 44px;
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .logo-compact .logo-img {
@@ -2055,6 +2086,58 @@
   font-size: 12px;
   color: var(--text-dim);
   text-align: center;
+}
+
+/* Very narrow screens: keep logo, theme toggle and menu button on one row */
+@media (max-width: 420px) {
+  .navbar-inner {
+    gap: 10px;
+  }
+
+  .navbar .container,
+  .navbar-inner.container {
+    padding: 0 12px;
+  }
+
+  .logo-img {
+    height: 30px;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .btn {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  .footer a,
+  .footer span,
+  .footer li {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
+/* Only extreme narrow widths cannot fit logo + toggle + menu in one row */
+@media (max-width: 280px) {
+  .navbar .theme-toggle {
+    display: none;
+  }
+}
+
+/* Prevent content from forcing horizontal scroll on very small screens */
+.car-grid > *,
+.feature-grid > *,
+.steps > *,
+.car-card,
+.reveal {
+  min-width: 0;
 }
 
 /* Small-screen polish */

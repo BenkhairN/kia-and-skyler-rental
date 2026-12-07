@@ -21,7 +21,7 @@ export default function About() {
       <section className="container" style={{ paddingBottom: 40 }}>
         <div className="about-grid">
           <div className="about-media">
-            <CarImage src={settings.aboutImage || '/images/Tropical%20Paradise%20Resort%20Coastline.png'} alt="Tropical coastline with white sandy beaches and turquoise water" />
+            <CarImage src={settings.aboutImage || '/images/tropical-paradise-coastline.webp'} alt="Tropical coastline with white sandy beaches and turquoise water" />
           </div>
           <div className="about-text">
             <h2 className="section-title">Island driving made easy</h2>

@@ -18,6 +18,7 @@ const emptyForm = {
   pickupDate: '',
   returnDate: '',
   notes: '',
+  website: '',
 }
 
 export default function Booking() {
@@ -90,6 +91,10 @@ export default function Booking() {
 
   const submit = async (e) => {
     e.preventDefault()
+    if (form.website) {
+      toast('Booking request sent', 'success')
+      return
+    }
     if (!validate() || submitting) return
     setSubmitting(true)
     const { data: id, error } = await supabase.rpc('submit_booking', {
@@ -326,6 +331,11 @@ export default function Booking() {
                   <input id="customerEmail" type="email" className="input" placeholder="you@example.com" value={form.customerEmail} onChange={set('customerEmail')} />
                 </div>
                 {errors.customerEmail && <span className="form-error">{errors.customerEmail}</span>}
+              </div>
+
+              <div className="field span-2 hp-field" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input id="website" className="input" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
               </div>
 
               <div className="field span-2">

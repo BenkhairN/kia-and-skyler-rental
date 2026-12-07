@@ -45,7 +45,7 @@ export default function Home() {
                 Book a Car
                 <ArrowRight size={18} />
               </Link>
-              <Link to="/fleet" className="btn btn-outline btn-lg">
+              <Link to="/fleet" className="btn btn-ghost btn-lg">
                 View Car
               </Link>
             </div>
@@ -160,7 +160,7 @@ export default function Home() {
               </p>
             </div>
             <div className="cta-band-actions">
-              <a href={settings.phoneHref} className="btn btn-outline btn-lg">
+              <a href={settings.phoneHref} className="btn btn-ghost btn-lg">
                 <Phone size={18} />
                 Call {settings.phone}
               </a>

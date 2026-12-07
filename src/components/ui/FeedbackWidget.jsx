@@ -10,11 +10,21 @@ export default function FeedbackWidget() {
   const [rating, setRating] = useState(0)
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
+  const [website, setWebsite] = useState('')
 
   const submit = async (e) => {
     e.preventDefault()
     if (!message.trim()) {
       toast('Please write a short message', 'error')
+      return
+    }
+    if (website) {
+      toast('Thanks for your feedback!', 'success')
+      setOpen(false)
+      setRating(0)
+      setName('')
+      setMessage('')
+      setWebsite('')
       return
     }
     try {
@@ -62,6 +72,15 @@ export default function FeedbackWidget() {
             placeholder="Your name (optional)"
             value={name}
             onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            className="input hp-field"
+            aria-hidden="true"
+            placeholder="Website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
           />
           <textarea
             className="textarea"
