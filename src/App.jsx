@@ -26,6 +26,7 @@ import Customers from './pages/admin/Customers'
 import AdminFeedback from './pages/admin/Messages'
 import Settings from './pages/admin/Settings'
 import AdminCalendar from './pages/admin/Calendar'
+import History from './pages/admin/History'
 
 export default function App() {
   return (
@@ -55,6 +56,7 @@ export default function App() {
                   <Route path="cars" element={<Cars />} />
                   <Route path="bookings" element={<Bookings />} />
                   <Route path="calendar" element={<AdminCalendar />} />
+                  <Route path="history" element={<History />} />
                   <Route path="customers" element={<Customers />} />
                   <Route path="feedback" element={<AdminFeedback />} />
                   <Route path="testimonials" element={<Navigate to="/admin/feedback" replace />} />

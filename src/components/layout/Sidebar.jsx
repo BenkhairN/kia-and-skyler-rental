@@ -1,5 +1,5 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom'
-import { CalendarCheck, CalendarDays, CarFront, ExternalLink, Inbox, LayoutDashboard, LogOut, Settings, Users, X } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CarFront, ExternalLink, History, Inbox, LayoutDashboard, LogOut, Settings, Users, X } from 'lucide-react'
 import Logo from '../ui/Logo'
 import ThemeToggle from '../ui/ThemeToggle'
 import { useAuth } from '../../context/AuthContext'
@@ -11,6 +11,7 @@ const items = [
   { to: '/admin/cars', label: 'Vehicles', icon: CarFront },
   { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
   { to: '/admin/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/admin/history', label: 'History', icon: History },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/feedback', label: 'Feedback', icon: Inbox },
   { to: '/admin/settings', label: 'Settings', icon: Settings },

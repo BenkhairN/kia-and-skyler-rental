@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Download, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
 import { bookingStatuses } from '../../data/bookings'
@@ -173,36 +173,6 @@ export default function Bookings() {
     }
   }
 
-  const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-
-  const exportCsv = () => {
-    const header = ['Reference', 'Customer', 'Phone', 'Email', 'Vehicle', 'Pick-up', 'Return', 'Days', 'Total', 'Status', 'Payment', 'Requested on']
-    const rows = filtered.map((b) => {
-      const car = carById(b.carId)
-      return [
-        b.id,
-        b.customerName,
-        b.customerPhone,
-        b.customerEmail || '',
-        car ? `${car.year} ${car.name}` : 'Removed vehicle',
-        b.pickupDate,
-        b.returnDate,
-        daysBetween(b.pickupDate, b.returnDate),
-        (b.total || 0).toFixed(2),
-        b.status,
-        b.paymentMethod === 'pickup' ? 'Pay at pick-up' : b.paymentMethod === 'online' ? 'Online' : 'Not chosen',
-        b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-US') : '',
-      ]
-    })
-    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `bookings-${year === 'all' ? 'all-years' : year}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   const confirmDelete = async () => {
     try {
       await deleteBooking(deleting.id)
@@ -222,16 +192,10 @@ export default function Bookings() {
           <h1>Bookings</h1>
           <p>{bookings.length} total &middot; {counts.pending} pending &middot; {counts.active} active</p>
         </div>
-        <div className="flex gap-2">
-          <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!filtered.length}>
-            <Download size={16} />
-            Export CSV
-          </button>
-          <button type="button" className="btn btn-gold" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
-            <Plus size={16} />
-            New booking
-          </button>
-        </div>
+        <button type="button" className="btn btn-gold" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
+          <Plus size={16} />
+          New booking
+        </button>
       </header>
 
       <section className="card">
