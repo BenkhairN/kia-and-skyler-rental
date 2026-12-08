@@ -46,7 +46,7 @@ export default function History() {
 
     autoTable(doc, {
       startY: 38,
-      head: [['Ref', 'Customer', 'Phone', 'Vehicle', 'Dates', 'Days', 'Total', 'Payment']],
+      head: [['Ref', 'Customer', 'Phone', 'Vehicle', 'Dates', 'Days', 'Total']],
       body: filtered.map((b) => {
         const car = carById(b.carId)
         return [
@@ -57,7 +57,6 @@ export default function History() {
           `${formatDate(b.pickupDate)} - ${formatDate(b.returnDate)}`,
           daysBetween(b.pickupDate, b.returnDate),
           formatCurrency(b.total),
-          b.paid ? 'Paid' : 'Unpaid',
         ]
       }),
       styles: { fontSize: 9 },
@@ -99,7 +98,6 @@ export default function History() {
                   <th>Dates</th>
                   <th>Days</th>
                   <th>Total</th>
-                  <th>Payment</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -121,7 +119,6 @@ export default function History() {
                       <td className="td-muted">{formatDate(b.pickupDate)} - {formatDate(b.returnDate)}</td>
                       <td className="td-muted">{daysBetween(b.pickupDate, b.returnDate)}</td>
                       <td className="td-strong">{formatCurrency(b.total)}</td>
-                      <td className="td-muted">{b.paid ? 'Paid' : 'Unpaid'}</td>
                       <td><Badge status={b.status} /></td>
                     </tr>
                   )
