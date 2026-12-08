@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Download, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
 import { bookingStatuses } from '../../data/bookings'
@@ -51,6 +51,7 @@ export default function Bookings() {
   const [params] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
   const [status, setStatus] = useState('all')
+  const [year, setYear] = useState('all')
   const [sort, setSort] = useState({ key: 'createdAt', dir: -1 })
   const [viewing, setViewing] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -74,13 +75,18 @@ export default function Bookings() {
     }
   }
 
+  const years = useMemo(
+    () => [...new Set(bookings.map((b) => (b.pickupDate || '').slice(0, 4)).filter(Boolean))].sort().reverse(),
+    [bookings]
+  )
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return [...bookings]
       .filter((b) => {
         const car = carById(b.carId)
         const text = `${b.id} ${b.customerName} ${b.customerPhone} ${b.customerEmail} ${car?.name || ''}`.toLowerCase()
-        return (!q || text.includes(q)) && (status === 'all' || b.status === status)
+        return (!q || text.includes(q)) && (status === 'all' || b.status === status) && (year === 'all' || (b.pickupDate || '').startsWith(year))
       })
       .sort((a, b) => {
         const va = sortValue(a, sort.key)
@@ -88,7 +94,7 @@ export default function Bookings() {
         return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookings, cars, query, status, sort])
+  }, [bookings, cars, query, status, year, sort])
 
   const toggleSort = (key) =>
     setSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: -1 }))
@@ -167,6 +173,36 @@ export default function Bookings() {
     }
   }
 
+  const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+
+  const exportCsv = () => {
+    const header = ['Reference', 'Customer', 'Phone', 'Email', 'Vehicle', 'Pick-up', 'Return', 'Days', 'Total', 'Status', 'Payment', 'Requested on']
+    const rows = filtered.map((b) => {
+      const car = carById(b.carId)
+      return [
+        b.id,
+        b.customerName,
+        b.customerPhone,
+        b.customerEmail || '',
+        car ? `${car.year} ${car.name}` : 'Removed vehicle',
+        b.pickupDate,
+        b.returnDate,
+        daysBetween(b.pickupDate, b.returnDate),
+        (b.total || 0).toFixed(2),
+        b.status,
+        b.paymentMethod === 'pickup' ? 'Pay at pick-up' : b.paymentMethod === 'online' ? 'Online' : 'Not chosen',
+        b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-US') : '',
+      ]
+    })
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `bookings-${year === 'all' ? 'all-years' : year}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const confirmDelete = async () => {
     try {
       await deleteBooking(deleting.id)
@@ -186,10 +222,16 @@ export default function Bookings() {
           <h1>Bookings</h1>
           <p>{bookings.length} total &middot; {counts.pending} pending &middot; {counts.active} active</p>
         </div>
-        <button type="button" className="btn btn-gold" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
-          <Plus size={16} />
-          New booking
-        </button>
+        <div className="flex gap-2">
+          <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!filtered.length}>
+            <Download size={16} />
+            Export CSV
+          </button>
+          <button type="button" className="btn btn-gold" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
+            <Plus size={16} />
+            New booking
+          </button>
+        </div>
       </header>
 
       <section className="card">
@@ -198,6 +240,10 @@ export default function Bookings() {
             <Search size={16} />
             <input className="input" placeholder="Search reference, customer or vehicle" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
+          <select className="select" value={year} onChange={(e) => setYear(e.target.value)} aria-label="Filter by year">
+            <option value="all">All years</option>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
           <div className="chip-row">
             <button type="button" className={`chip ${status === 'all' ? 'active' : ''}`} onClick={() => setStatus('all')}>All</button>
             {bookingStatuses.map((s) => (
