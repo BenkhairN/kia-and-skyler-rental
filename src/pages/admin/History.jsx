@@ -1,15 +1,21 @@
 import { useMemo, useState } from 'react'
-import { Download, History as HistoryIcon } from 'lucide-react'
+import { Download, History as HistoryIcon, Trash2 } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { useData } from '../../context/DataContext'
+import { useToast } from '../../context/ToastContext'
 import Badge from '../../components/ui/Badge'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import EmptyState from '../../components/ui/EmptyState'
 import { daysBetween, formatCurrency, formatDate, initials } from '../../utils/format'
 
 export default function History() {
-  const { cars, bookings, settings } = useData()
+  const { cars, bookings, settings, deleteBooking } = useData()
+  const { toast } = useToast()
   const [period, setPeriod] = useState('6m')
+  const [selected, setSelected] = useState(() => new Set())
+  const [confirming, setConfirming] = useState(false)
+  const [savingDelete, setSavingDelete] = useState(false)
 
   const completed = useMemo(
     () => bookings.filter((b) => b.status === 'completed').sort((a, b) => (a.pickupDate < b.pickupDate ? 1 : -1)),
@@ -34,6 +40,35 @@ export default function History() {
   const totalRevenue = filtered.reduce((sum, b) => sum + (b.total || 0), 0)
 
   const carById = (id) => cars.find((c) => c.id === id)
+
+  const toggleRow = (id) => setSelected((prev) => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
+
+  const allSelected = filtered.length > 0 && filtered.every((b) => selected.has(b.id))
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(filtered.map((b) => b.id)))
+
+  const changePeriod = (e) => {
+    setPeriod(e.target.value)
+    setSelected(new Set())
+  }
+
+  const confirmDelete = async () => {
+    setSavingDelete(true)
+    try {
+      await Promise.all([...selected].map((id) => deleteBooking(id)))
+      toast(`${selected.size} ${selected.size === 1 ? 'booking' : 'bookings'} deleted`, 'success')
+      setSelected(new Set())
+      setConfirming(false)
+    } catch (err) {
+      toast(`Could not delete: ${err.message}`, 'error')
+    } finally {
+      setSavingDelete(false)
+    }
+  }
 
   const exportPdf = () => {
     const doc = new jsPDF()
@@ -74,7 +109,13 @@ export default function History() {
           <p>{filtered.length} completed bookings · {formatCurrency(totalRevenue)} total</p>
         </div>
         <div className="flex gap-2">
-          <select className="select" value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Filter by period">
+          {selected.size > 0 && (
+            <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
+              <Trash2 size={16} />
+              Delete ({selected.size})
+            </button>
+          )}
+          <select className="select" value={period} onChange={changePeriod} aria-label="Filter by period">
             <option value="6m">Past 6 months</option>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
@@ -93,6 +134,9 @@ export default function History() {
             <table className="table">
               <thead>
                 <tr>
+                  <th style={{ width: 40 }}>
+                    <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all" />
+                  </th>
                   <th>Customer</th>
                   <th>Vehicle</th>
                   <th>Dates</th>
@@ -106,6 +150,9 @@ export default function History() {
                   const car = carById(b.carId)
                   return (
                     <tr key={b.id}>
+                      <td>
+                        <input type="checkbox" checked={selected.has(b.id)} onChange={() => toggleRow(b.id)} aria-label={`Select booking ${b.id}`} />
+                      </td>
                       <td>
                         <div className="cell-person">
                           <div className="avatar avatar-sm">{initials(b.customerName)}</div>
@@ -128,6 +175,15 @@ export default function History() {
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        open={confirming}
+        title="Delete bookings"
+        message={`Permanently delete ${selected.size} completed ${selected.size === 1 ? 'booking' : 'bookings'}? This cannot be undone.`}
+        confirmLabel={savingDelete ? 'Deleting...' : 'Delete'}
+        onConfirm={confirmDelete}
+        onClose={() => setConfirming(false)}
+      />
     </>
   )
 }
