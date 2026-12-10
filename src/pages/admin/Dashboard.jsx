@@ -98,7 +98,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="card panel">
+        <section className="card panel panel-wide">
           <div className="panel-head">
             <h3>Recent bookings</h3>
             <Link to="/admin/bookings">All bookings <ArrowRight size={14} /></Link>
