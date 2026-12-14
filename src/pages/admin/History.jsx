@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Download, History as HistoryIcon, Trash2 } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
@@ -14,8 +14,11 @@ export default function History() {
   const { toast } = useToast()
   const [period, setPeriod] = useState('6m')
   const [selected, setSelected] = useState(() => new Set())
-  const [confirming, setConfirming] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState([])
+  const [confirmation, setConfirmation] = useState('')
+  const [deleteReport, setDeleteReport] = useState('')
   const [savingDelete, setSavingDelete] = useState(false)
+  const deletingRef = useRef(false)
 
   const completed = useMemo(
     () => bookings.filter((b) => b.status === 'completed').sort((a, b) => (a.pickupDate < b.pickupDate ? 1 : -1)),
@@ -56,16 +59,42 @@ export default function History() {
     setSelected(new Set())
   }
 
+  const requestDelete = () => {
+    if (deletingRef.current) return
+    const targets = filtered.filter((b) => selected.has(b.id))
+    if (!targets.length) return
+    setPendingDelete(targets.map(({ id, customerName }) => ({ id, customerName })))
+    setConfirmation('')
+  }
+
+  const closeDelete = () => {
+    if (!deletingRef.current) {
+      setPendingDelete([])
+      setConfirmation('')
+    }
+  }
+
   const confirmDelete = async () => {
+    if (deletingRef.current || !pendingDelete.length || (pendingDelete.length > 1 && confirmation !== 'DELETE')) return
+    deletingRef.current = true
     setSavingDelete(true)
+    setDeleteReport('')
     try {
-      await Promise.all([...selected].map((id) => deleteBooking(id)))
-      toast(`${selected.size} ${selected.size === 1 ? 'booking' : 'bookings'} deleted`, 'success')
-      setSelected(new Set())
-      setConfirming(false)
-    } catch (err) {
-      toast(`Could not delete: ${err.message}`, 'error')
+      const results = await Promise.allSettled(pendingDelete.map(async ({ id }) => {
+        if (!completed.some((b) => b.id === id)) throw new Error('Booking is no longer completed or available. Refresh and review it before retrying.')
+        await deleteBooking(id)
+      }))
+      const failed = pendingDelete.filter((_, index) => results[index].status === 'rejected')
+      const deleted = pendingDelete.length - failed.length
+      const summary = `${deleted} ${deleted === 1 ? 'booking' : 'bookings'} deleted.${failed.length ? ` ${failed.length} could not be deleted and remain selected. Review them before retrying.` : ''}`
+      setSelected(new Set(failed.map((b) => b.id)))
+      setPendingDelete([])
+      setConfirmation('')
+      const firstError = results.find((result) => result.status === 'rejected')
+      setDeleteReport(firstError ? `${summary} ${firstError.reason?.message || 'Please try again later.'}` : summary)
+      toast(summary, failed.length ? 'error' : 'success')
     } finally {
+      deletingRef.current = false
       setSavingDelete(false)
     }
   }
@@ -110,12 +139,12 @@ export default function History() {
         </div>
         <div className="flex gap-2">
           {selected.size > 0 && (
-            <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
+            <button type="button" className="btn btn-danger" onClick={requestDelete} disabled={pendingDelete.length > 0}>
               <Trash2 size={16} />
               Delete ({selected.size})
             </button>
           )}
-          <select className="select" value={period} onChange={changePeriod} aria-label="Filter by period">
+          <select className="select" value={period} onChange={changePeriod} disabled={pendingDelete.length > 0} aria-label="Filter by period">
             <option value="6m">Past 6 months</option>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
@@ -126,6 +155,8 @@ export default function History() {
         </div>
       </header>
 
+      {deleteReport && <p className="card card-pad mb-4" role="status">{deleteReport}</p>}
+
       <section className="card">
         {filtered.length === 0 ? (
           <EmptyState icon={HistoryIcon} title="No completed bookings" text="Bookings appear here once they are marked completed." />
@@ -135,7 +166,7 @@ export default function History() {
               <thead>
                 <tr>
                   <th style={{ width: 40 }}>
-                    <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all" />
+                    <input type="checkbox" checked={allSelected} onChange={toggleAll} disabled={pendingDelete.length > 0} aria-label="Select all" />
                   </th>
                   <th>Customer</th>
                   <th>Vehicle</th>
@@ -151,7 +182,7 @@ export default function History() {
                   return (
                     <tr key={b.id}>
                       <td>
-                        <input type="checkbox" checked={selected.has(b.id)} onChange={() => toggleRow(b.id)} aria-label={`Select booking ${b.id}`} />
+                        <input type="checkbox" checked={selected.has(b.id)} onChange={() => toggleRow(b.id)} disabled={pendingDelete.length > 0} aria-label={`Select booking ${b.id}`} />
                       </td>
                       <td>
                         <div className="cell-person">
@@ -177,13 +208,26 @@ export default function History() {
       </section>
 
       <ConfirmDialog
-        open={confirming}
+        open={pendingDelete.length > 0}
         title="Delete bookings"
-        message={`Permanently delete ${selected.size} completed ${selected.size === 1 ? 'booking' : 'bookings'}? This cannot be undone.`}
+        message={`Permanently delete ${pendingDelete.length} completed ${pendingDelete.length === 1 ? 'booking' : 'bookings'}? This removes the actual booking records and affects summary totals. This cannot be undone.`}
         confirmLabel={savingDelete ? 'Deleting...' : 'Delete'}
+        busy={savingDelete}
+        confirmDisabled={pendingDelete.length > 1 && confirmation !== 'DELETE'}
         onConfirm={confirmDelete}
-        onClose={() => setConfirming(false)}
-      />
+        onClose={closeDelete}
+      >
+        <ul className="history-delete-targets mt-4">
+          {pendingDelete.map((b) => <li key={b.id}><strong>{b.id}</strong> — {b.customerName}</li>)}
+        </ul>
+        {pendingDelete.length > 1 && (
+          <div className="field mt-4">
+            <label htmlFor="history-delete-confirmation">Type DELETE to confirm</label>
+            <input id="history-delete-confirmation" className="input" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} disabled={savingDelete} autoComplete="off" spellCheck={false} />
+          </div>
+        )}
+        <p className="muted small mt-4" role="status">{savingDelete ? 'Deleting selected bookings. Please wait…' : 'Export a PDF first if you need a copy.'}</p>
+      </ConfirmDialog>
     </>
   )
 }

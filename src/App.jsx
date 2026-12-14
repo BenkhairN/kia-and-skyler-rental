@@ -27,6 +27,7 @@ import AdminFeedback from './pages/admin/Messages'
 import Settings from './pages/admin/Settings'
 import AdminCalendar from './pages/admin/Calendar'
 import History from './pages/admin/History'
+import Help from './pages/admin/Help'
 
 export default function App() {
   return (
@@ -62,6 +63,7 @@ export default function App() {
                   <Route path="testimonials" element={<Navigate to="/admin/feedback" replace />} />
                   <Route path="messages" element={<Navigate to="/admin/feedback" replace />} />
                   <Route path="settings" element={<Settings />} />
+                  <Route path="help" element={<Help />} />
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Route>
               </Routes>

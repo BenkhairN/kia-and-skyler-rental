@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { Save } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { supabase } from '../../lib/supabase'
+import ThemeToggle from '../../components/ui/ThemeToggle'
 
 export default function Settings() {
+  const { autoCollapse, setAutoCollapse } = useOutletContext()
   const { user } = useAuth()
   const { toast } = useToast()
 
@@ -33,9 +36,21 @@ export default function Settings() {
       <header className="admin-header">
         <div>
           <h1>Settings</h1>
-          <p>Your admin account.</p>
+          <p>Your appearance preferences and admin account.</p>
         </div>
       </header>
+
+      <section className="card card-pad sidebar-preferences">
+        <h3 style={{ fontSize: 16 }}>Appearance</h3>
+        <div className="sidebar-preference mt-4">
+          <span>Light / dark mode</span>
+          <ThemeToggle showLabel />
+        </div>
+        <label className="sidebar-preference mt-4">
+          <span>Auto-collapse sidebar</span>
+          <input type="checkbox" role="switch" checked={autoCollapse} onChange={(e) => setAutoCollapse(e.target.checked)} />
+        </label>
+      </section>
 
       <form className="card card-pad" style={{ maxWidth: 560 }} onSubmit={saveAccount}>
         <h3 style={{ fontSize: 16 }}>Admin account</h3>

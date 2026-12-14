@@ -31,7 +31,7 @@
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-script: 'Kaushan Script', cursive;
   --container: 1200px;
-  --sidebar-w: 260px;
+  --sidebar-w: 230px;
   --bg: var(--navy-950);
   --bg-2: var(--navy-900);
   --bg-glow-1: rgba(43, 99, 255, 0.25);

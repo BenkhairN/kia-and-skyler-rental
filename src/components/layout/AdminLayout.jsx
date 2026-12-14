@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { Menu } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { BookOpen, LogOut, Menu, Settings } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -14,13 +14,56 @@ const titles = {
   '/admin/customers': 'Customers',
   '/admin/feedback': 'Feedback',
   '/admin/settings': 'Settings',
+  '/admin/history': 'History',
+  '/admin/help': 'Help & Guides',
 }
 
 export default function AdminLayout() {
-  const { isAuthenticated, loading } = useAuth()
+  const { isAuthenticated, loading, user, logout } = useAuth()
+  const profileRef = useRef(null)
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [sidebarPreferences, setSidebarPreferences] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ksr:sidebar') || '{}')
+      return { collapsed: saved?.collapsed === true, autoCollapse: saved?.autoCollapse === true }
+    } catch {
+      return { collapsed: false, autoCollapse: false }
+    }
+  })
+  const { collapsed, autoCollapse } = sidebarPreferences
   const { toast } = useToast()
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ksr:sidebar', JSON.stringify(sidebarPreferences))
+    } catch {}
+  }, [sidebarPreferences])
+
+  const toggleSidebar = () => setSidebarPreferences((prev) => ({
+    ...prev,
+    collapsed: !prev.collapsed,
+  }))
+
+  const setAutoCollapse = (enabled) => setSidebarPreferences({ autoCollapse: enabled, collapsed: false })
+
+  useEffect(() => {
+    const closeOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) profileRef.current.open = false
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape' && profileRef.current?.open) {
+        profileRef.current.open = false
+        profileRef.current.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
 
   useEffect(() => {
     const onNew = (e) => {
@@ -45,16 +88,34 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="admin-shell">
-      <Sidebar open={open} onClose={() => setOpen(false)} />
+    <div className={`admin-shell ${collapsed || autoCollapse ? 'sidebar-compact' : ''}`}>
+      <Sidebar open={open} onClose={() => setOpen(false)} collapsed={collapsed} autoCollapse={autoCollapse} onToggle={toggleSidebar} />
       <div className="admin-content">
         <div className="admin-topbar">
           <button type="button" className="btn-icon admin-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={20} />
           </button>
           <span className="admin-topbar-title">{titles[pathname] || 'Admin'}</span>
+          <details className="admin-profile" ref={profileRef} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
+            <summary aria-label="Administrator account">
+              <span className="avatar" aria-hidden="true">A</span>
+            </summary>
+            <div className="admin-profile-dropdown">
+              <strong>Administrator</strong>
+              <span className="muted small">{user?.email}</span>
+              <Link to="/admin/settings" className="btn btn-ghost" onClick={() => { if (profileRef.current) profileRef.current.open = false }}>
+                <Settings size={16} /> Settings
+              </Link>
+              <Link to="/admin/help" className="btn btn-ghost" onClick={() => { if (profileRef.current) profileRef.current.open = false }}>
+                <BookOpen size={16} /> Help &amp; Guides
+              </Link>
+              <button type="button" className="btn btn-ghost admin-logout" onClick={logout}>
+                <LogOut size={16} /> Log out
+              </button>
+            </div>
+          </details>
         </div>
-        <Outlet />
+        <Outlet context={{ autoCollapse, setAutoCollapse }} />
       </div>
     </div>
   )

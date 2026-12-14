@@ -1,10 +1,8 @@
-import { NavLink, Link, useNavigate } from 'react-router-dom'
-import { CalendarCheck, CalendarDays, CarFront, ExternalLink, History, Inbox, LayoutDashboard, LogOut, Settings, Users, X } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, Link } from 'react-router-dom'
+import { CalendarCheck, CalendarDays, CarFront, ExternalLink, History, Inbox, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users, X } from 'lucide-react'
 import Logo from '../ui/Logo'
-import ThemeToggle from '../ui/ThemeToggle'
-import { useAuth } from '../../context/AuthContext'
 import { useData } from '../../context/DataContext'
-import { initials } from '../../utils/format'
 
 const items = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -14,27 +12,34 @@ const items = [
   { to: '/admin/history', label: 'History', icon: History },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/feedback', label: 'Feedback', icon: Inbox },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
-export default function Sidebar({ open, onClose }) {
-  const { user, logout } = useAuth()
+export default function Sidebar({ open, onClose, collapsed, autoCollapse, onToggle }) {
+  const [hovered, setHovered] = useState(false)
+  const [manualCompact, setManualCompact] = useState(null)
+  const compact = autoCollapse ? manualCompact ?? !hovered : collapsed
+  const toggle = () => {
+    if (autoCollapse) setManualCompact(!compact)
+    else onToggle()
+  }
   const { bookings, messages } = useData()
-  const navigate = useNavigate()
   const pending = bookings.filter((b) => b.status === 'pending').length
   const unread = (messages || []).filter((m) => !m.read).length
-
-  const handleLogout = () => {
-    logout()
-    navigate('/admin/login')
-  }
 
   return (
     <>
       {open && <div className="sidebar-backdrop" onClick={onClose} />}
-      <aside className={`sidebar ${open ? 'open' : ''}`}>
+      <aside
+        id="admin-sidebar"
+        className={`sidebar ${open ? 'open' : ''} ${compact ? 'is-compact' : ''}`}
+        onMouseEnter={() => { setHovered(true); setManualCompact(null) }}
+        onMouseLeave={() => { setHovered(false); setManualCompact(null) }}
+      >
         <div className="sidebar-head">
-          <Logo to="/admin" compact />
+          <div className="sidebar-brand">
+            <Logo to="/admin" compact />
+            <span className="sidebar-brand-name">Kia &amp; Skyler Rentals</span>
+          </div>
           <button type="button" className="btn-icon sidebar-close" onClick={onClose} aria-label="Close menu">
             <X size={18} />
           </button>
@@ -47,37 +52,29 @@ export default function Sidebar({ open, onClose }) {
               key={to}
               to={to}
               end={end}
+              aria-label={label}
+              title={label}
               onClick={onClose}
               className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
             >
               <Icon size={18} />
-              <span>{label}</span>
+              <span className="sidebar-label">{label}</span>
               {label === 'Bookings' && pending > 0 && <span className="sidebar-count">{pending}</span>}
               {label === 'Feedback' && unread > 0 && <span className="sidebar-count">{unread}</span>}
             </NavLink>
           ))}
 
           <span className="sidebar-section">Shortcuts</span>
-          <Link to="/" className="sidebar-link" target="_blank" rel="noreferrer">
+          <Link to="/" className="sidebar-link" target="_blank" rel="noreferrer" aria-label="View website" title="View website">
             <ExternalLink size={18} />
-            <span>View website</span>
+            <span className="sidebar-label">View website</span>
           </Link>
         </nav>
 
         <div className="sidebar-foot">
-          <div className="sidebar-user">
-            <div className="avatar">{initials(user?.username || 'A')}</div>
-            <div>
-              <strong>{user?.username}</strong>
-              <span>Administrator</span>
-            </div>
-          </div>
-          <div className="sidebar-foot-actions">
-            <ThemeToggle />
-            <button type="button" className="btn-icon" onClick={handleLogout} title="Sign out" aria-label="Sign out">
-              <LogOut size={18} />
-            </button>
-          </div>
+          <button type="button" className="btn-icon sidebar-toggle" onClick={toggle} aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!compact} aria-controls="admin-sidebar" title={compact ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {compact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
         </div>
       </aside>
     </>
