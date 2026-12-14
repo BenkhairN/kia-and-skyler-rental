@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { BookOpen, LogOut, Menu, Settings } from 'lucide-react'
+import { BookOpen, GitCommitHorizontal, LogOut, Menu, Settings } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -16,6 +16,7 @@ const titles = {
   '/admin/settings': 'Settings',
   '/admin/history': 'History',
   '/admin/help': 'Help & Guides',
+  '/admin/changelog': 'Changelog',
 }
 
 export default function AdminLayout() {
@@ -108,6 +109,9 @@ export default function AdminLayout() {
               </Link>
               <Link to="/admin/help" className="btn btn-ghost" onClick={() => { if (profileRef.current) profileRef.current.open = false }}>
                 <BookOpen size={16} /> Help &amp; Guides
+              </Link>
+              <Link to="/admin/changelog" className="btn btn-ghost" onClick={() => { if (profileRef.current) profileRef.current.open = false }}>
+                <GitCommitHorizontal size={16} /> Changelog
               </Link>
               <button type="button" className="btn btn-ghost admin-logout" onClick={logout}>
                 <LogOut size={16} /> Log out

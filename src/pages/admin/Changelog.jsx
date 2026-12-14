@@ -1,0 +1,134 @@
+import { useState } from 'react'
+import { ArrowUpRight, Check, GitCommitHorizontal, Plus, Sparkles, Wrench } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+const categories = {
+  Added: { icon: Plus, className: 'added' },
+  Improved: { icon: Sparkles, className: 'improved' },
+  Fixed: { icon: Wrench, className: 'fixed' },
+}
+
+const updates = [
+  {
+    date: '2026-12-14', title: 'A clearer, more helpful admin experience',
+    description: 'More room to work, help where you need it, and extra protection for your records.',
+    changes: [
+      { type: 'Improved', title: 'A sidebar that moves with you', text: 'Collapse navigation for more workspace, or enable auto-collapse in Settings to expand it on hover. Your preference stays saved in this browser.' },
+      { type: 'Improved', title: 'One place for your account', text: 'Settings, Help & Guides and Log out now live in the profile menu. Theme controls are in Settings.' },
+      { type: 'Added', title: 'Interactive Help & Guides', text: 'Explore sample admin screens and click their controls for short explanations, without changing real data.' },
+      { type: 'Improved', title: 'Safer history deletion', text: 'Bulk deletion requires typing DELETE. The panel prevents repeat clicks while processing and keeps failed records selected for review.' },
+    ],
+  },
+  {
+    date: '2026-12-11', title: 'Room for the full picture',
+    description: 'A cleaner view of your latest rental activity.',
+    changes: [
+      { type: 'Improved', title: 'Full-width recent bookings', text: 'The Recent bookings panel now spans the dashboard width, giving customer, vehicle, date, total and status columns more space.' },
+    ],
+  },
+  {
+    date: '2026-12-10', title: 'More control over booking history',
+    description: 'Choose exactly which completed records you want to remove.',
+    changes: [
+      { type: 'Added', title: 'Select and delete completed bookings', text: 'History now includes individual checkboxes and a select-all option for the current filter, followed by a deletion confirmation.' },
+    ],
+  },
+  {
+    date: '2026-12-09', title: 'Completed rentals, kept together',
+    description: 'A dedicated place to look back at finished bookings and keep a report.',
+    changes: [
+      { type: 'Added', title: 'History and PDF reports', text: 'Completed rentals have their own History section, with past-six-month and year filters and an Export PDF action.' },
+      { type: 'Improved', title: 'Simpler booking records', text: 'Bookings can be filtered by pick-up year. PDF reporting lives in History instead of a CSV export on Bookings.' },
+      { type: 'Improved', title: 'Less clutter', text: 'The payment column was removed from History and its PDF. Business and pricing forms were removed from Settings without deleting their stored values.' },
+    ],
+  },
+  {
+    date: '2026-12-08', title: 'A more consistent vehicle fleet',
+    description: 'Cleaner vehicle details and photos that fit the layout.',
+    changes: [
+      { type: 'Fixed', title: 'Consistent image frames', text: 'Large uploads no longer expand vehicle photo containers. Images crop to fit fixed frames without stretching.' },
+      { type: 'Fixed', title: 'Saving additional vehicles', text: 'Resolved a hidden database-field conflict that could prevent another vehicle from being saved.' },
+      { type: 'Improved', title: 'Simplified vehicle information', text: 'License plate and fuel fields were removed from the vehicle interface.' },
+    ],
+  },
+  {
+    date: '2026-12-07', title: 'Website finishing touches',
+    description: 'Foundations for a more polished public website.',
+    changes: [
+      { type: 'Added', title: 'Privacy and Terms pages', text: 'Added legal information pages accessible from the website footer.' },
+      { type: 'Improved', title: 'Sharing and search foundations', text: 'Added social preview metadata, a preview image, sitemap and crawler instructions. Final domain configuration is still required.' },
+      { type: 'Improved', title: 'Lighter images and clearer navigation', text: 'Compressed the About image, refined mobile navigation and improved text contrast and button hierarchy.' },
+      { type: 'Added', title: 'Protection and performance tools', text: 'Added form honeypots, deployment security headers, and analytics and speed-insight integrations. Analytics still requires dashboard activation.' },
+    ],
+  },
+]
+
+const dateLabel = (value) => new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+
+export default function Changelog() {
+  const [filter, setFilter] = useState('All')
+  const visible = updates.map((update) => ({ ...update, changes: update.changes.filter((change) => filter === 'All' || change.type === filter) })).filter((update) => update.changes.length)
+
+  return (
+    <>
+      <header className="admin-header">
+        <div>
+          <h1>Changelog</h1>
+          <p>The latest additions, refinements and fixes to your rental platform.</p>
+        </div>
+      </header>
+
+      <div className="changelog-page">
+        <section className="changelog-intro card">
+          <div className="changelog-intro-icon"><Sparkles size={24} aria-hidden="true" /></div>
+          <div>
+            <span className="changelog-eyebrow">Always moving forward</span>
+            <h2>Small details. Better experiences.</h2>
+            <p className="muted">Follow what’s changed and discover improvements designed to make your day-to-day work easier.</p>
+            <span className="changelog-latest-date"><Check size={14} aria-hidden="true" /> Latest update · {dateLabel(updates[0].date)}</span>
+          </div>
+        </section>
+
+        <nav className="changelog-filters" aria-label="Filter updates by type">
+          {['All', ...Object.keys(categories)].map((type) => (
+            <button key={type} type="button" className={`chip ${filter === type ? 'active' : ''}`} aria-pressed={filter === type} onClick={() => setFilter(type)}>{type === 'All' ? 'All updates' : type}</button>
+          ))}
+        </nav>
+        <p className="changelog-count muted small" role="status">{visible.length} {visible.length === 1 ? 'update' : 'updates'} shown · Newest first</p>
+
+        <ol className="changelog-timeline">
+          {visible.map((update) => (
+            <li className={`changelog-entry ${update.date === updates[0].date ? 'is-latest' : ''}`} key={update.date}>
+              <div className="changelog-date">
+                <time dateTime={update.date}>{dateLabel(update.date)}</time>
+                {update.date === updates[0].date && <span className="changelog-latest-badge">Latest update</span>}
+              </div>
+              <article className="changelog-release card" aria-labelledby={`update-${update.date}`}>
+                <header>
+                  <span className="changelog-release-label"><GitCommitHorizontal size={15} aria-hidden="true" /> Platform update</span>
+                  <h2 id={`update-${update.date}`}>{update.title}</h2>
+                  <p className="muted">{update.description}</p>
+                </header>
+                <ul className="changelog-changes">
+                  {update.changes.map((change) => {
+                    const { icon: Icon, className } = categories[change.type]
+                    return (
+                      <li key={change.title}>
+                        <span className={`changelog-tag ${className}`}><Icon size={12} aria-hidden="true" />{change.type}</span>
+                        <div><h3>{change.title}</h3><p>{change.text}</p></div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </article>
+            </li>
+          ))}
+        </ol>
+
+        <footer className="changelog-footer">
+          <Link to="/admin/help" className="btn btn-ghost btn-sm">Explore Help &amp; Guides <ArrowUpRight size={15} /></Link>
+        </footer>
+      </div>
+    </>
+  )
+}
