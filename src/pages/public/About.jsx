@@ -27,7 +27,7 @@ export default function About() {
             <h2 className="section-title">Island driving made easy</h2>
             <p>
               Kia &amp; Skyler Rentals started with a simple idea: visitors to Grand Bahama deserve a clean,
-              dependable car without the counter lines and surprise fees. We keep a small, well-kept fleet
+              dependable car without the counter lines and surprise fees. We keep a small, well-kept collection of cars
               and handle every rental personally.
             </p>
             <p>

@@ -291,7 +291,7 @@ export default function BookingStatus() {
                   <Phone size={16} />
                   Call {settings.phone}
                 </a>
-                <Link to="/fleet" className="btn btn-outline">Browse fleet</Link>
+                <Link to="/fleet" className="btn btn-outline">Browse cars</Link>
               </div>
             </div>
           )}

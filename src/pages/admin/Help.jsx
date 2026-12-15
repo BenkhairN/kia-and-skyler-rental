@@ -3,7 +3,7 @@ import GuidePreview from '../../components/ui/GuidePreview'
 import { ArrowRight, BookOpen, CalendarCheck, CalendarDays, CarFront, History, Inbox, LayoutDashboard, Settings, Users } from 'lucide-react'
 
 const guides = [
-  { title: 'Dashboard', icon: LayoutDashboard, to: '/admin', description: 'Your fleet, bookings and rental totals at a glance.' },
+  { title: 'Dashboard', icon: LayoutDashboard, to: '/admin', description: 'Your cars, bookings and rental totals at a glance.' },
   { title: 'Vehicles', icon: CarFront, to: '/admin/cars', description: 'Add, edit and manage the availability of your vehicles.' },
   { title: 'Bookings', icon: CalendarCheck, to: '/admin/bookings', description: 'Review requests and manage rental records.' },
   { title: 'Calendar', icon: CalendarDays, to: '/admin/calendar', description: 'See bookings across their rental dates.' },

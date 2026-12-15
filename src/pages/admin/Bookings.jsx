@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CalendarX, Check, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
 import { bookingStatuses } from '../../data/bookings'
 import { pickupLocations } from '../../data/site'
 import Modal from '../../components/ui/Modal'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import CarImage from '../../components/ui/CarImage'
+import { getSeen, markSeen, onSeenChange } from '../../utils/notifications'
 import Badge from '../../components/ui/Badge'
 import EmptyState from '../../components/ui/EmptyState'
 import { daysBetween, formatCurrency, formatDate, initials, statusTone, todayISO } from '../../utils/format'
@@ -59,6 +61,10 @@ export default function Bookings() {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [errors, setErrors] = useState({})
+  const [seenTick, setSeenTick] = useState(0)
+  useEffect(() => onSeenChange(() => setSeenTick((t) => t + 1)), [])
+  const isNewBooking = (b) => b.status === 'pending' && !getSeen().has(`pending-${b.id}`)
+  void seenTick
 
   const carById = (id) => cars.find((c) => c.id === id)
 
@@ -238,7 +244,7 @@ export default function Bookings() {
                   const car = carById(b.carId)
                   const clash = conflictsFor(b)
                   return (
-                    <tr key={b.id}>
+                    <tr key={b.id} className={isNewBooking(b) ? 'row-new' : ''}>
                       <td>
                         <div className="cell-person">
                           <div className="avatar avatar-sm">{initials(b.customerName)}</div>
@@ -298,8 +304,8 @@ export default function Bookings() {
                       </td>
                       <td>
                         <div className="row-actions">
-                          <button type="button" className="btn-icon" onClick={() => setViewing(b)} aria-label="View"><Eye size={16} /></button>
-                          <button type="button" className="btn-icon" onClick={() => openEdit(b)} aria-label="Edit"><Pencil size={16} /></button>
+                          <button type="button" className="btn-icon" onClick={() => { markSeen(`pending-${b.id}`); setViewing(b) }} aria-label="View"><Eye size={16} /></button>
+                          <button type="button" className="btn-icon" onClick={() => { markSeen(`pending-${b.id}`); openEdit(b) }} aria-label="Edit"><Pencil size={16} /></button>
                           <button type="button" className="btn-icon" onClick={() => setDeleting(b)} aria-label="Delete"><Trash2 size={16} /></button>
                         </div>
                       </td>
@@ -377,10 +383,25 @@ export default function Bookings() {
         <form id="booking-form" className="form-grid" onSubmit={submitForm} noValidate>
           <div className="field span-2">
             <label>Vehicle</label>
-            <select className="select" value={form.carId} onChange={set('carId')}>
-              <option value="">Select a vehicle</option>
-              {cars.map((c) => <option key={c.id} value={c.id}>{c.year} {c.name} - {formatCurrency(c.dailyRate)}/day</option>)}
-            </select>
+            <div className="vehicle-picker" role="radiogroup" aria-label="Choose a vehicle">
+              {cars.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`vehicle-option ${form.carId === c.id ? 'is-selected' : ''}`}
+                  onClick={() => setForm((f) => ({ ...f, carId: c.id }))}
+                  aria-pressed={form.carId === c.id}
+                >
+                  <CarImage src={c.image} alt={`${c.year} ${c.name}`} iconSize={26} className="vehicle-option-media" />
+                  <span className="vehicle-option-body">
+                    <strong>{c.year} {c.name}</strong>
+                    <span>{c.color} · {formatCurrency(c.dailyRate)}/day</span>
+                  </span>
+                  {c.status === 'maintenance' && <span className="vehicle-option-flag">Maintenance</span>}
+                  {form.carId === c.id && <span className="vehicle-option-check"><Check size={14} /></span>}
+                </button>
+              ))}
+            </div>
             {errors.carId && <span className="form-error">{errors.carId}</span>}
           </div>
           <div className="field">
@@ -393,9 +414,15 @@ export default function Bookings() {
             <input className="input" value={form.customerPhone} onChange={set('customerPhone')} />
             {errors.customerPhone && <span className="form-error">{errors.customerPhone}</span>}
           </div>
-          <div className="field span-2">
+          <div className="field">
             <label>Email</label>
             <input className="input" type="email" value={form.customerEmail} onChange={set('customerEmail')} />
+          </div>
+          <div className="field">
+            <label>Pick-up location</label>
+            <select className="select" value={form.pickupLocation} onChange={set('pickupLocation')}>
+              {pickupLocations.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
           </div>
           <div className="field">
             <label>Pick-up date</label>
@@ -407,18 +434,12 @@ export default function Bookings() {
             {errors.returnDate && <span className="form-error">{errors.returnDate}</span>}
           </div>
           <div className="field">
-            <label>Pick-up location</label>
-            <select className="select" value={form.pickupLocation} onChange={set('pickupLocation')}>
-              {pickupLocations.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </div>
-          <div className="field">
             <label>Status</label>
             <select className="select" value={form.status} onChange={set('status')}>
               {selectableStatuses.map((s) => <option key={s} value={s}>{cap(s)}</option>)}
             </select>
           </div>
-          <div className="field span-2">
+          <div className="field">
             <label>Notes</label>
             <textarea className="textarea" value={form.notes} onChange={set('notes')} />
           </div>

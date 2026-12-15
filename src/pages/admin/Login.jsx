@@ -40,7 +40,7 @@ export default function Login() {
         <Logo />
         <div>
           <span className="script gold-text">Admin</span>
-          <h2>Manage your fleet, bookings and customers in one place.</h2>
+          <h2>Manage your cars, bookings and customers in one place.</h2>
           <p>Track availability, confirm reservations and keep your business details up to date.</p>
           <ul className="login-points">
             <li><CarFront size={18} /> Add, edit and retire vehicles</li>

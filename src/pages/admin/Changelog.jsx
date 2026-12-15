@@ -10,6 +10,16 @@ const categories = {
 
 const updates = [
   {
+    date: '2026-12-15', title: 'Today at a glance',
+    description: 'See what needs attention today, and a friendlier way to book.',
+    changes: [
+      { type: 'Added', title: "Today's rentals on the dashboard", text: 'A new panel lists pick-ups due today, returns due today and overdue returns, with each record opening straight into Bookings.' },
+      { type: 'Improved', title: 'Visual vehicle picker', text: 'The New booking form now shows cars as photo cards with their daily rate, making it easier to choose the right one. The form layout was also tightened.' },
+      { type: 'Added', title: 'Notification bell', text: 'A bell in the top bar collects what needs attention: new booking requests, returns due today, overdue returns and unread feedback. Clicking an item opens it and clears it from the count. New bookings stay highlighted in the Bookings table until opened.' },
+      { type: 'Improved', title: 'Clearer top bar and wording', text: 'The top bar has a clean bordered look that also holds the page\'s main action button, and "fleet" wording was replaced with cars across the site.' },
+    ],
+  },
+  {
     date: '2026-12-14', title: 'A clearer, more helpful admin experience',
     description: 'More room to work, help where you need it, and extra protection for your records.',
     changes: [
@@ -43,7 +53,7 @@ const updates = [
     ],
   },
   {
-    date: '2026-12-08', title: 'A more consistent vehicle fleet',
+    date: '2026-12-08', title: 'A more consistent car list',
     description: 'Cleaner vehicle details and photos that fit the layout.',
     changes: [
       { type: 'Fixed', title: 'Consistent image frames', text: 'Large uploads no longer expand vehicle photo containers. Images crop to fit fixed frames without stretching.' },

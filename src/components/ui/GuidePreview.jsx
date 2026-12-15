@@ -5,24 +5,25 @@ import GuideScreen from './GuideScreen'
 
 const screens = {
   Dashboard: [
-    ['Total vehicles', '6', 'Shows how many vehicles are in your fleet and how many are available now.'],
+    ['Total vehicles', '6', 'Shows how many cars you have and how many are available now.'],
     ['Active & confirmed', '3', 'Shows the number of accepted and active rentals.'],
     ['Revenue', '$840', 'Adds the rental totals of active and completed bookings. This is rental value, not proof of payment.'],
     ['Pending requests', '2', 'Shows requests waiting for your review. Go to Bookings to accept or cancel them.'],
+    ['Today\'s rentals', 'Pick-ups · Returns · Overdue', 'Lists rentals needing attention today: vehicles going out, vehicles coming back, and active bookings past their return date. Click a row to open it in Bookings. Mark finished rentals Completed to clear the overdue list.'],
     ['Revenue by month', 'Last 6 months', 'Compares rental totals by pick-up month, including pending bookings but excluding cancelled ones.'],
-    ['Fleet status', '4 available · 1 in maintenance', 'Shows which part of your fleet is available or in maintenance. Manage opens the Vehicles page.'],
+    ['Car status', '4 available · 1 in maintenance', 'Shows which cars are available or in maintenance. Manage opens the Vehicles page.'],
     ['Recent bookings', 'Sample guest · Sample sedan · $210 · Pending', 'Shows the six newest booking records. All bookings opens the full list.'],
   ],
   Vehicles: [
-    ['Add vehicle', '+ Add vehicle', 'Adds a new car to your rental fleet.'],
+    ['Add vehicle', '+ Add vehicle', 'Adds a new car to your rental list.'],
     ['Search & filters', 'Search model or color · Status', 'Finds a vehicle by model or color and narrows the list by status.'],
     ['Available', 'Available', 'Means the vehicle is not marked for maintenance. Check its rental dates before accepting a booking.'],
     ['Maintenance', 'In maintenance', 'Marks a vehicle as out of service so it should not be offered for rental until it is ready again.'],
     ['Edit vehicle', 'Pencil', 'Updates an existing vehicle’s details, photos and daily rental rate.'],
-    ['Remove vehicle', 'Trash', 'Removes a vehicle from the fleet after confirmation. Check its existing bookings before removing it.'],
+    ['Remove vehicle', 'Trash', 'Removes a car from your list after confirmation. Check its existing bookings before removing it.'],
   ],
   Bookings: [
-    ['New booking', '+ New booking', 'Records a rental manually, including past rentals that were not booked through the website.'],
+    ['New booking', '+ New booking', 'Records a rental manually, including past rentals not booked through the website. Vehicles are shown as photo cards — select one, then enter the customer details and dates.'],
     ['Search & filters', 'Search · Year · Status', 'Finds bookings by reference, customer or vehicle. You can also filter by pick-up year and status.'],
     ['View / edit', 'Eye · Pencil', 'The eye opens full booking details. The pencil lets you change the booking information.'],
     ['Booking status', 'Pending · Confirmed · Completed', 'Pending needs review. Confirmed is accepted. Completed means the rental has finished and appears in History. Cancelled means it will not go ahead.'],
@@ -59,7 +60,7 @@ const screens = {
     ['Light / dark mode', 'Light / dark mode', 'Switches the interface between light and dark themes.'],
     ['Auto-collapse sidebar', 'Auto-collapse sidebar · On', 'Expands the desktop sidebar on hover and collapses it when you leave. The bottom button also works without turning this setting off.'],
     ['Change password', 'Update password', 'Changes the signed-in administrator’s password. Enter the new password twice, then choose Update password.'],
-    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out.'],
+    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out. The bell beside it lists new booking requests, returns due and unread feedback — click one to open it and clear it. New bookings stay highlighted in Bookings until opened.'],
   ],
 }
 

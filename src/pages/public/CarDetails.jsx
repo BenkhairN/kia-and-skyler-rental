@@ -33,7 +33,7 @@ export default function CarDetails() {
       <div className="container">
         <Link to="/fleet" className="back-link">
           <ArrowLeft size={16} />
-          Back to fleet
+          Back to cars
         </Link>
 
         <div className="details-grid">

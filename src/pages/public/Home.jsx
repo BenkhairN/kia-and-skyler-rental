@@ -10,7 +10,7 @@ import FeatureIcon from '../../components/ui/FeatureIcon'
 const steps = [
   {
     title: 'Choose your vehicle',
-    text: 'Browse our fleet and pick the car that fits your trip, from compact sedans to 8-seat vans.',
+    text: 'Browse our cars and pick the one that fits your trip, from compact sedans to 8-seat vans.',
   },
   {
     title: 'Request your dates',

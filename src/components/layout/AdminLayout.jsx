@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { BookOpen, GitCommitHorizontal, LogOut, Menu, Settings } from 'lucide-react'
+import { AlertTriangle, Bell, BookOpen, CalendarCheck, CarFront, GitCommitHorizontal, Inbox, LogOut, Menu, Settings, Trash2 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/AuthContext'
+import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
+import ThemeToggle from '../ui/ThemeToggle'
+import { formatDate, todayISO } from '../../utils/format'
+import { getSeen, markSeen, onSeenChange } from '../../utils/notifications'
 import '../../styles/admin.css'
 
 const titles = {
@@ -21,9 +25,13 @@ const titles = {
 
 export default function AdminLayout() {
   const { isAuthenticated, loading, user, logout } = useAuth()
+  const { bookings, messages } = useData()
   const profileRef = useRef(null)
+  const notifRef = useRef(null)
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [seenTick, setSeenTick] = useState(0)
+  const [notifSel, setNotifSel] = useState(() => new Set())
   const [sidebarPreferences, setSidebarPreferences] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('ksr:sidebar') || '{}')
@@ -50,13 +58,18 @@ export default function AdminLayout() {
 
   useEffect(() => {
     const closeOutside = (event) => {
-      if (profileRef.current && !profileRef.current.contains(event.target)) profileRef.current.open = false
+      ;[profileRef, notifRef].forEach((ref) => {
+        if (ref.current && !ref.current.contains(event.target)) ref.current.open = false
+      })
     }
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape' && profileRef.current?.open) {
-        profileRef.current.open = false
-        profileRef.current.querySelector('summary')?.focus()
-      }
+      if (event.key !== 'Escape') return
+      ;[profileRef, notifRef].forEach((ref) => {
+        if (ref.current?.open) {
+          ref.current.open = false
+          ref.current.querySelector('summary')?.focus()
+        }
+      })
     }
     document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('keydown', closeOnEscape)
@@ -65,6 +78,8 @@ export default function AdminLayout() {
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [])
+
+  useEffect(() => onSeenChange(() => setSeenTick((t) => t + 1)), [])
 
   useEffect(() => {
     const onNew = (e) => {
@@ -88,6 +103,53 @@ export default function AdminLayout() {
     return <Navigate to="/admin/login" replace state={{ from: pathname }} />
   }
 
+  const today = todayISO()
+  const closeNotif = () => { if (notifRef.current) notifRef.current.open = false }
+  const notifications = [
+    ...bookings
+      .filter((b) => b.status === 'pending')
+      .map((b) => ({
+        key: `pending-${b.id}`, icon: CalendarCheck, tone: 'gold',
+        title: `New booking request ${b.id}`,
+        sub: `${b.customerName} · pick-up ${formatDate(b.pickupDate)}`,
+        to: `/admin/bookings?q=${b.id}`,
+      })),
+    ...bookings
+      .filter((b) => b.status === 'active' && b.returnDate < today)
+      .map((b) => ({
+        key: `overdue-${b.id}`, icon: AlertTriangle, tone: 'red',
+        title: `Overdue return · ${b.id}`,
+        sub: `${b.customerName} · was due ${formatDate(b.returnDate)}`,
+        to: `/admin/bookings?q=${b.id}`,
+      })),
+    ...bookings
+      .filter((b) => b.status === 'active' && b.returnDate === today)
+      .map((b) => ({
+        key: `return-${b.id}`, icon: CarFront, tone: 'green',
+        title: `Return due today · ${b.id}`,
+        sub: `${b.customerName} · check the vehicle back in`,
+        to: `/admin/bookings?q=${b.id}`,
+      })),
+    ...(messages || [])
+      .filter((m) => !m.read)
+      .map((m) => ({
+        key: `feedback-${m.id}`, icon: Inbox, tone: 'blue',
+        title: `New feedback from ${m.name || 'a visitor'}`,
+        sub: 'Unread on the Feedback page',
+        to: '/admin/feedback',
+      })),
+  ]
+  void seenTick
+  const unseen = notifications.filter((n) => !getSeen().has(n.key))
+  const unseenKeys = new Set(unseen.map((n) => n.key))
+  const selectedNotifs = unseen.filter((n) => notifSel.has(n.key))
+  const allSelected = unseen.length > 0 && selectedNotifs.length === unseen.length
+  const toggleSelectAll = () => setNotifSel(allSelected ? new Set() : unseenKeys)
+  const deleteSelected = () => {
+    selectedNotifs.forEach((n) => markSeen(n.key))
+    setNotifSel(new Set())
+  }
+
   return (
     <div className={`admin-shell ${collapsed || autoCollapse ? 'sidebar-compact' : ''}`}>
       <Sidebar open={open} onClose={() => setOpen(false)} collapsed={collapsed} autoCollapse={autoCollapse} onToggle={toggleSidebar} />
@@ -97,6 +159,77 @@ export default function AdminLayout() {
             <Menu size={20} />
           </button>
           <span className="admin-topbar-title">{titles[pathname] || 'Admin'}</span>
+          <details className={`admin-notif ${unseen.length ? 'has-unseen' : ''}`} ref={notifRef}>
+            <summary aria-label={`Notifications${unseen.length ? ` (${unseen.length})` : ''}`}>
+              <Bell size={17} />
+              {unseen.length > 0 && (
+                <span className="admin-notif-badge">{unseen.length > 9 ? '9+' : unseen.length}</span>
+              )}
+            </summary>
+            <div className="admin-notif-dropdown">
+              <div className="admin-notif-head">
+                <strong>Notifications</strong>
+                {unseen.length > 0 && (
+                  <span className="admin-notif-tools">
+                    {selectedNotifs.length > 0 && (
+                      <button type="button" className="admin-notif-clear" onClick={deleteSelected}>
+                        <Trash2 size={13} /> Delete ({selectedNotifs.length})
+                      </button>
+                    )}
+                    <label className="admin-notif-select">
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={toggleSelectAll}
+                        aria-label="Select all notifications"
+                      />
+                      All
+                    </label>
+                  </span>
+                )}
+              </div>
+              {unseen.length === 0 ? (
+                <p className="admin-notif-empty muted small">No notifications</p>
+              ) : (
+                unseen.map((n) => {
+                  const Icon = n.icon
+                  const selected = notifSel.has(n.key)
+                  return (
+                    <div key={n.key} className={`admin-notif-row ${selected ? 'is-selected' : ''}`}>
+                      <input
+                        type="checkbox"
+                        className="admin-notif-check"
+                        checked={selected}
+                        onChange={() => setNotifSel((prev) => {
+                          const next = new Set(prev)
+                          if (next.has(n.key)) next.delete(n.key)
+                          else next.add(n.key)
+                          return next
+                        })}
+                        aria-label={`Select ${n.title}`}
+                      />
+                      <Link to={n.to} className="admin-notif-item" onClick={() => { markSeen(n.key); closeNotif() }}>
+                        <span className={`admin-notif-icon tone-${n.tone}`}><Icon size={15} /></span>
+                        <span className="admin-notif-text">
+                          <strong>{n.title}</strong>
+                          <span>{n.sub}</span>
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        className="btn-icon admin-notif-delete"
+                        aria-label={`Delete notification: ${n.title}`}
+                        onClick={() => markSeen(n.key)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </details>
+          <ThemeToggle />
           <details className="admin-profile" ref={profileRef} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
             <summary aria-label="Administrator account">
               <span className="avatar" aria-hidden="true">A</span>

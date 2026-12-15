@@ -22,7 +22,7 @@ export default function GuideScreen({ title, areas, onSelect }) {
   return (
     <div className={`guide-replica guide-replica-${title.toLowerCase()}`}>
       <header className="guide-replica-header">
-        <div><h3>{title}</h3><p className="muted small">{title === 'Vehicles' ? '3 vehicles in your fleet.' : 'Interactive preview · Sample data'}</p></div>
+        <div><h3>{title}</h3><p className="muted small">{title === 'Vehicles' ? '3 cars in your list.' : 'Interactive preview · Sample data'}</p></div>
         <div className="guide-replica-actions">
           {title === 'Vehicles' && control(0, <><Plus size={15} />Add vehicle</>, 'btn btn-gold btn-sm')}
           {title === 'Bookings' && control(0, <><Plus size={15} />New booking</>, 'btn btn-gold btn-sm')}
@@ -34,11 +34,12 @@ export default function GuideScreen({ title, areas, onSelect }) {
 
       {title === 'Dashboard' && <>
         <div className="guide-replica-stats">{[[CarFront, '6', '4 available now'], [CalendarCheck, '3', 'Accepted rentals'], [DollarSign, '$840', 'Active and completed rentals'], [Clock, '2', 'Waiting for confirmation']].map(([Icon, value, hint], index) => control(index, <><span className="stat-icon"><Icon size={20} /></span><span className="stat-body"><span className="stat-label">{areas[index][0]}</span><strong className="stat-value">{value}</strong><span className="stat-hint">{hint}</span></span></>, 'stat-card card'))}</div>
+        {control(4, <><span className="guide-panel-heading"><strong>Today's rentals</strong><span>Dec 15</span></span><span className="guide-today-cols"><span>● Pick-ups today <strong>1</strong></span><span>● Returns today <strong>1</strong></span><span className="guide-today-overdue">● Overdue returns <strong>1</strong></span></span><span className="guide-today-row">Sample Guest · Sample Sedan</span></>, 'card guide-panel-button')}
         <div className="guide-replica-dashboard-panels">
-          {control(4, <><span className="guide-panel-heading"><strong>Revenue by month</strong><span>Last 6 months</span></span><span className="guide-demo-chart">{[35, 60, 45, 80, 55, 95].map((height, i) => <span key={i} style={{ height: `${height}%` }} />)}</span><span className="guide-chart-months">Jul　 Aug　 Sep　 Oct　 Nov　 Dec</span></>, 'card guide-panel-button')}
-          {control(5, <><span className="guide-panel-heading"><strong>Fleet status</strong><span>Manage →</span></span><span>Available <strong>4</strong></span><span className="guide-demo-progress"><span /></span><span>In maintenance <strong>1</strong></span><span className="guide-demo-progress"><span style={{ width: '17%' }} /></span></>, 'card guide-panel-button')}
+          {control(5, <><span className="guide-panel-heading"><strong>Revenue by month</strong><span>Last 6 months</span></span><span className="guide-demo-chart">{[35, 60, 45, 80, 55, 95].map((height, i) => <span key={i} style={{ height: `${height}%` }} />)}</span><span className="guide-chart-months">Jul　 Aug　 Sep　 Oct　 Nov　 Dec</span></>, 'card guide-panel-button')}
+          {control(6, <><span className="guide-panel-heading"><strong>Car status</strong><span>Manage →</span></span><span>Available <strong>4</strong></span><span className="guide-demo-progress"><span /></span><span>In maintenance <strong>1</strong></span><span className="guide-demo-progress"><span style={{ width: '17%' }} /></span></>, 'card guide-panel-button')}
         </div>
-        <section className="card guide-replica-table"><div className="guide-panel-heading"><strong>Recent bookings</strong>{control(6, 'All bookings →', 'btn btn-ghost btn-sm')}</div><div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead><tbody><tr><td>{control(6, customer(), 'guide-cell-button')}</td><td>Sample Sedan</td><td>Dec 10 – Dec 13</td><td>$210</td><td><span className="badge badge-warning">Pending</span></td></tr></tbody></table></div></section>
+        <section className="card guide-replica-table"><div className="guide-panel-heading"><strong>Recent bookings</strong>{control(7, 'All bookings →', 'btn btn-ghost btn-sm')}</div><div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead><tbody><tr><td>{control(7, customer(), 'guide-cell-button')}</td><td>Sample Sedan</td><td>Dec 10 – Dec 13</td><td>$210</td><td><span className="badge badge-warning">Pending</span></td></tr></tbody></table></div></section>
       </>}
 
       {title === 'Vehicles' && <section className="card guide-replica-table">

@@ -116,7 +116,7 @@ export default function Cars() {
       <header className="admin-header">
         <div>
           <h1>Vehicles</h1>
-          <p>{cars.length} vehicles in your fleet.</p>
+          <p>{cars.length} cars in your list.</p>
         </div>
         <button type="button" className="btn btn-gold" onClick={openCreate}>
           <Plus size={16} />
@@ -282,7 +282,7 @@ export default function Cars() {
       <ConfirmDialog
         open={Boolean(deleting)}
         title="Remove vehicle"
-        message={deleting ? `Remove the ${deleting.year} ${deleting.name} from the fleet? Existing bookings will keep their records.` : ''}
+        message={deleting ? `Remove the ${deleting.year} ${deleting.name} from your cars? Existing bookings will keep their records.` : ''}
         confirmLabel="Remove"
         onConfirm={confirmDelete}
         onClose={() => setDeleting(null)}
