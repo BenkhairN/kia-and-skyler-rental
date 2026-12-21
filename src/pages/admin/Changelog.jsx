@@ -10,16 +10,30 @@ const categories = {
 
 const updates = [
   {
-    date: '2026-12-22', title: 'One consistent look, inside and out',
-    description: 'Admin and public pages now share the same visual language, with a friendlier booking website.',
+    date: '2026-12-22', title: 'Finishing touches',
+    description: 'A cleaner confirmation page and a calendar that behaves on phones.',
+    changes: [
+      { type: 'Improved', title: 'Cleaner booking confirmation', text: 'Secondary actions like Copy reference, Check booking status and WhatsApp are now simple borderless buttons, leaving Call as the one clear action.' },
+      { type: 'Fixed', title: 'Calendar on small screens', text: 'The admin calendar no longer overflows its card on phones; day cells shrink properly and long names truncate.' },
+    ],
+  },
+  {
+    date: '2026-12-21', title: 'Clearer booking tools',
+    description: 'Visitors can check availability before booking, and admins can tidy their notifications.',
     changes: [
       { type: 'Added', title: 'Availability calendar on car pages', text: 'Each car’s page now shows a monthly availability calendar so visitors can see booked dates before requesting a rental.' },
+      { type: 'Added', title: 'Notification management', text: 'Notifications can be removed one by one with the trash icon, or selected with checkboxes and cleared together.' },
+      { type: 'Improved', title: 'Search remembers', text: 'The top-bar search box shows recently visited sections first when it is empty.' },
+    ],
+  },
+  {
+    date: '2026-12-16', title: 'One consistent look, inside and out',
+    description: 'Admin and public pages now share the same visual language.',
+    changes: [
       { type: 'Improved', title: 'Sliding active-page indicator', text: 'The admin sidebar and public navbar share the same outlined gold marker that glides to the active page instead of simply highlighting it.' },
       { type: 'Improved', title: 'Unified outlined style', text: 'Icons, status labels and delete buttons now share a clean look: bare colored icons, plain colored status text and red-outlined destructive actions across both sides of the site.' },
       { type: 'Improved', title: 'Better light mode', text: 'Light mode uses a white page with gray containers and deeper accent colors, keeping text and controls readable in both themes.' },
-      { type: 'Improved', title: 'Calmer buttons and top bar', text: 'Gold buttons are flat instead of glowing, the theme toggle is a simple icon like the bell, secondary actions like Copy reference and WhatsApp lost their boxes, and the search box remembers recently visited sections.' },
-      { type: 'Added', title: 'Notification management', text: 'Notifications can be removed one by one with the trash icon, or selected with checkboxes and cleared together.' },
-      { type: 'Fixed', title: 'Calendar on small screens', text: 'The admin calendar no longer overflows its card on phones; day cells shrink properly and long names truncate.' },
+      { type: 'Improved', title: 'Calmer buttons and top bar', text: 'Gold buttons are flat instead of glowing, and the theme toggle is a simple icon like the bell.' },
     ],
   },
   {
