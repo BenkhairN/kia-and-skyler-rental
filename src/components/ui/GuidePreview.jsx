@@ -60,7 +60,7 @@ const screens = {
     ['Light / dark mode', 'Light / dark mode', 'Switches the interface between light and dark themes.'],
     ['Auto-collapse sidebar', 'Auto-collapse sidebar · On', 'Expands the desktop sidebar on hover and collapses it when you leave. The bottom button also works without turning this setting off.'],
     ['Change password', 'Update password', 'Changes the signed-in administrator’s password. Enter the new password twice, then choose Update password.'],
-    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out. The bell beside it lists new bookings, returns due and unread feedback. Clicking a booking notification jumps to that booking and flashes it. New bookings keep a gold border until you open them, which also clears their notification.'],
+    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out. The bell beside it lists new bookings, returns due and unread feedback — each can be deleted individually, or tick the checkboxes and use Delete to clear several. Clicking a booking notification jumps to that booking and flashes it. New bookings keep a gold border until you open them, which also clears their notification. The search box finds admin sections by name, and recently visited sections appear first.'],
   ],
 }
 
