@@ -9,7 +9,7 @@ const monthLabel = (date) => date.toLocaleDateString('en-US', { month: 'short' }
 
 function TodayRow({ booking, car, detail }) {
   return (
-    <Link to={`/admin/bookings?q=${booking.id}`} className="today-row">
+    <Link to={`/admin/bookings?highlight=${booking.id}`} className="today-row">
       <div className="avatar avatar-sm">{initials(booking.customerName)}</div>
       <div className="today-row-body">
         <div className="today-row-top">

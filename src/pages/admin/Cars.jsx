@@ -118,10 +118,7 @@ export default function Cars() {
           <h1>Vehicles</h1>
           <p>{cars.length} cars in your list.</p>
         </div>
-        <button type="button" className="btn btn-gold" onClick={openCreate}>
-          <Plus size={16} />
-          Add vehicle
-        </button>
+
       </header>
 
       <section className="card">
@@ -136,7 +133,13 @@ export default function Cars() {
               <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
             ))}
           </select>
-          <span className="toolbar-right">{filtered.length} shown</span>
+          <span className="toolbar-right">
+            <span>{filtered.length} shown</span>
+            <button type="button" className="btn btn-gold btn-sm" onClick={openCreate}>
+              <Plus size={15} />
+              Add vehicle
+            </button>
+          </span>
         </div>
 
         {filtered.length === 0 ? (

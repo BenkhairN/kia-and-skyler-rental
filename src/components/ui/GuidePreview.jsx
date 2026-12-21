@@ -47,7 +47,7 @@ const screens = {
   ],
   Customers: [
     ['Customer search', 'Search customers', 'Finds customers by name, email or phone. Customers are created automatically from bookings.'],
-    ['Customer card', 'Sample guest · 3 bookings', 'Groups a customer’s contact details, booking count and latest pick-up date. Correct their information through the related bookings.'],
+    ['Customer row', 'Sample guest · 3 bookings', 'Shows each customer built from booking records — contact details, booking count, total spent and latest rental. Correct their information through the related bookings.'],
     ['Total spent', '$420', 'Adds the customer’s active and completed rental totals. Payment should still be checked separately.'],
   ],
   Feedback: [
@@ -60,7 +60,7 @@ const screens = {
     ['Light / dark mode', 'Light / dark mode', 'Switches the interface between light and dark themes.'],
     ['Auto-collapse sidebar', 'Auto-collapse sidebar · On', 'Expands the desktop sidebar on hover and collapses it when you leave. The bottom button also works without turning this setting off.'],
     ['Change password', 'Update password', 'Changes the signed-in administrator’s password. Enter the new password twice, then choose Update password.'],
-    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out. The bell beside it lists new booking requests, returns due and unread feedback — click one to open it and clear it. New bookings stay highlighted in Bookings until opened.'],
+    ['Profile menu', 'Settings · Help & Guides · Log out', 'The A avatar opens your settings, these guides and the option to log out. The bell beside it lists new bookings, returns due and unread feedback. Clicking a booking notification jumps to that booking and flashes it. New bookings keep a gold border until you open them, which also clears their notification.'],
   ],
 }
 

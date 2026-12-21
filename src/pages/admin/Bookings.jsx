@@ -8,7 +8,7 @@ import { pickupLocations } from '../../data/site'
 import Modal from '../../components/ui/Modal'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import CarImage from '../../components/ui/CarImage'
-import { getSeen, markSeen, onSeenChange } from '../../utils/notifications'
+import { getSeen, getTracked, markSeen, onSeenChange } from '../../utils/notifications'
 import Badge from '../../components/ui/Badge'
 import EmptyState from '../../components/ui/EmptyState'
 import { daysBetween, formatCurrency, formatDate, initials, statusTone, todayISO } from '../../utils/format'
@@ -20,8 +20,6 @@ const shortDate = (d) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })
 const shortStamp = (d) =>
   new Date(d).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })
-const timeStamp = (d) =>
-  new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 
 function SortTh({ id, sort, onSort, children }) {
   const active = sort.key === id
@@ -52,6 +50,7 @@ export default function Bookings() {
   const { toast } = useToast()
   const [params] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
+  const highlightId = params.get('highlight') || ''
   const [status, setStatus] = useState('all')
   const [year, setYear] = useState('all')
   const [sort, setSort] = useState({ key: 'createdAt', dir: -1 })
@@ -63,7 +62,8 @@ export default function Bookings() {
   const [errors, setErrors] = useState({})
   const [seenTick, setSeenTick] = useState(0)
   useEffect(() => onSeenChange(() => setSeenTick((t) => t + 1)), [])
-  const isNewBooking = (b) => b.status === 'pending' && !getSeen().has(`pending-${b.id}`)
+  const isNewBooking = (b) =>
+    getTracked().has(b.id) && !['completed', 'cancelled'].includes(b.status) && !getSeen().has(`pending-${b.id}`)
   void seenTick
 
   const carById = (id) => cars.find((c) => c.id === id)
@@ -101,6 +101,14 @@ export default function Bookings() {
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookings, cars, query, status, year, sort])
+
+  useEffect(() => {
+    if (!highlightId) return undefined
+    const frame = requestAnimationFrame(() => {
+      document.querySelector(`tr[data-booking="${highlightId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [highlightId, filtered.length])
 
   const toggleSort = (key) =>
     setSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: -1 }))
@@ -198,10 +206,6 @@ export default function Bookings() {
           <h1>Bookings</h1>
           <p>{bookings.length} total &middot; {counts.pending} pending &middot; {counts.active} active</p>
         </div>
-        <button type="button" className="btn btn-gold" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
-          <Plus size={16} />
-          New booking
-        </button>
       </header>
 
       <section className="card">
@@ -222,6 +226,12 @@ export default function Bookings() {
               </button>
             ))}
           </div>
+          <span className="toolbar-right">
+            <button type="button" className="btn btn-gold btn-sm" onClick={() => { setForm(emptyForm); setErrors({}); setCreating(true) }}>
+              <Plus size={15} />
+              New booking
+            </button>
+          </span>
         </div>
 
         {filtered.length === 0 ? (
@@ -244,7 +254,12 @@ export default function Bookings() {
                   const car = carById(b.carId)
                   const clash = conflictsFor(b)
                   return (
-                    <tr key={b.id} className={isNewBooking(b) ? 'row-new' : ''}>
+                    <tr
+                      key={b.id}
+                      data-booking={b.id}
+                      className={`${isNewBooking(b) ? 'row-new' : ''} ${b.id === highlightId ? 'row-focus' : ''}`}
+                      onClick={() => { if (isNewBooking(b)) markSeen(`pending-${b.id}`) }}
+                    >
                       <td>
                         <div className="cell-person">
                           <div className="avatar avatar-sm">{initials(b.customerName)}</div>

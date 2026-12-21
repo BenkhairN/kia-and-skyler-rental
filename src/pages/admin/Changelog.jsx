@@ -15,8 +15,11 @@ const updates = [
     changes: [
       { type: 'Added', title: "Today's rentals on the dashboard", text: 'A new panel lists pick-ups due today, returns due today and overdue returns, with each record opening straight into Bookings.' },
       { type: 'Improved', title: 'Visual vehicle picker', text: 'The New booking form now shows cars as photo cards with their daily rate, making it easier to choose the right one. The form layout was also tightened.' },
-      { type: 'Added', title: 'Notification bell', text: 'A bell in the top bar collects what needs attention: new booking requests, returns due today, overdue returns and unread feedback. Clicking an item opens it and clears it from the count. New bookings stay highlighted in the Bookings table until opened.' },
-      { type: 'Improved', title: 'Clearer top bar and wording', text: 'The top bar has a clean bordered look that also holds the page\'s main action button, and "fleet" wording was replaced with cars across the site.' },
+      { type: 'Added', title: 'Notification bell', text: 'A bell in the top bar collects what needs attention: new bookings, returns due today, overdue returns and unread feedback. Clicking a booking notification jumps to it and flashes the row. New bookings keep a gold border until opened, which also clears their notification.' },
+      { type: 'Improved', title: 'Clearer top bar and wording', text: 'The top bar has a clean bordered look holding the bell, theme toggle and profile. "Fleet" wording was replaced with cars across the site, and sidebar count badges were removed — the bell covers alerts.' },
+      { type: 'Improved', title: 'Cleaner admin toolbars', text: 'Add vehicle, New booking, the History period filter, Export PDF, Delete and the calendar\'s This month control now sit inside their section toolbars beside the filters, keeping page headers tidy.' },
+      { type: 'Improved', title: 'Customers list view', text: 'Customers moved from cards to a tidy list showing contact details, booking count, total spent and last rental — easier to scan as the list grows.' },
+      { type: 'Improved', title: 'Sticky navbar with quick search', text: 'The top bar now follows you while scrolling and includes a search box — type a section name like "vehicles" and jump straight to it.' },
     ],
   },
   {

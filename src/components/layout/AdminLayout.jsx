@@ -1,34 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { AlertTriangle, Bell, BookOpen, CalendarCheck, CarFront, GitCommitHorizontal, Inbox, LogOut, Menu, Settings, Trash2 } from 'lucide-react'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { AlertTriangle, Bell, BookOpen, CalendarCheck, CarFront, GitCommitHorizontal, Inbox, LogOut, Menu, Search, Settings, Trash2 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/AuthContext'
 import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
 import ThemeToggle from '../ui/ThemeToggle'
 import { formatDate, todayISO } from '../../utils/format'
-import { getSeen, markSeen, onSeenChange } from '../../utils/notifications'
+import { getSeen, getTracked, markSeen, onSeenChange, trackBookings } from '../../utils/notifications'
 import '../../styles/admin.css'
 
-const titles = {
-  '/admin': 'Dashboard',
-  '/admin/cars': 'Vehicles',
-  '/admin/bookings': 'Bookings',
-  '/admin/calendar': 'Calendar',
-  '/admin/customers': 'Customers',
-  '/admin/feedback': 'Feedback',
-  '/admin/settings': 'Settings',
-  '/admin/history': 'History',
-  '/admin/help': 'Help & Guides',
-  '/admin/changelog': 'Changelog',
-}
+const NAV_ITEMS = [
+  { to: '/admin', label: 'Dashboard', desc: 'Overview of your cars and bookings', keywords: 'home stats revenue today rentals' },
+  { to: '/admin/cars', label: 'Vehicles', desc: 'Manage your cars and daily rates', keywords: 'add car fleet vehicle maintenance' },
+  { to: '/admin/bookings', label: 'Bookings', desc: 'Review, accept and manage rentals', keywords: 'new booking reservation pending confirmed' },
+  { to: '/admin/calendar', label: 'Calendar', desc: 'See which vehicle is out on which day', keywords: 'month schedule dates' },
+  { to: '/admin/customers', label: 'Customers', desc: 'People from your booking history', keywords: 'renter contact client' },
+  { to: '/admin/feedback', label: 'Feedback', desc: 'Messages from the website', keywords: 'message inbox review rating' },
+  { to: '/admin/history', label: 'History', desc: 'Completed rentals and PDF export', keywords: 'completed past report export delete' },
+  { to: '/admin/settings', label: 'Settings', desc: 'Password, theme and sidebar options', keywords: 'password dark light appearance auto-collapse' },
+  { to: '/admin/help', label: 'Help & Guides', desc: 'Learn how each page works', keywords: 'guide tutorial help' },
+  { to: '/admin/changelog', label: 'Changelog', desc: 'Recent updates to the platform', keywords: 'updates changes releases' },
+]
 
 export default function AdminLayout() {
   const { isAuthenticated, loading, user, logout } = useAuth()
   const { bookings, messages } = useData()
   const profileRef = useRef(null)
   const notifRef = useRef(null)
+  const navSearchRef = useRef(null)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [navQuery, setNavQuery] = useState('')
+  const [navOpen, setNavOpen] = useState(false)
+  const [navRecent, setNavRecent] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ksr:nav-recent') || '[]')
+      return Array.isArray(saved) ? saved.filter((to) => NAV_ITEMS.some((item) => item.to === to)) : []
+    } catch {
+      return []
+    }
+  })
   const [open, setOpen] = useState(false)
   const [seenTick, setSeenTick] = useState(0)
   const [notifSel, setNotifSel] = useState(() => new Set())
@@ -61,6 +73,7 @@ export default function AdminLayout() {
       ;[profileRef, notifRef].forEach((ref) => {
         if (ref.current && !ref.current.contains(event.target)) ref.current.open = false
       })
+      if (navSearchRef.current && !navSearchRef.current.contains(event.target)) setNavOpen(false)
     }
     const closeOnEscape = (event) => {
       if (event.key !== 'Escape') return
@@ -70,6 +83,7 @@ export default function AdminLayout() {
           ref.current.querySelector('summary')?.focus()
         }
       })
+      setNavOpen(false)
     }
     document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('keydown', closeOnEscape)
@@ -80,6 +94,12 @@ export default function AdminLayout() {
   }, [])
 
   useEffect(() => onSeenChange(() => setSeenTick((t) => t + 1)), [])
+
+
+  useEffect(() => {
+    const ids = bookings.filter((b) => b.status === 'pending').map((b) => b.id)
+    if (ids.length) trackBookings(ids)
+  }, [bookings])
 
   useEffect(() => {
     const onNew = (e) => {
@@ -105,14 +125,15 @@ export default function AdminLayout() {
 
   const today = todayISO()
   const closeNotif = () => { if (notifRef.current) notifRef.current.open = false }
+  const tracked = getTracked()
   const notifications = [
     ...bookings
-      .filter((b) => b.status === 'pending')
+      .filter((b) => tracked.has(b.id) && !['completed', 'cancelled'].includes(b.status))
       .map((b) => ({
-        key: `pending-${b.id}`, icon: CalendarCheck, tone: 'gold',
-        title: `New booking request ${b.id}`,
-        sub: `${b.customerName} · pick-up ${formatDate(b.pickupDate)}`,
-        to: `/admin/bookings?q=${b.id}`,
+        key: `pending-${b.id}`, icon: CalendarCheck, tone: 'gold', keepOnClick: true,
+        title: `New booking ${b.id}`,
+        sub: `${b.customerName} · ${b.status === 'pending' ? 'awaiting review' : `pick-up ${formatDate(b.pickupDate)}`}`,
+        to: `/admin/bookings?highlight=${b.id}`,
       })),
     ...bookings
       .filter((b) => b.status === 'active' && b.returnDate < today)
@@ -120,7 +141,7 @@ export default function AdminLayout() {
         key: `overdue-${b.id}`, icon: AlertTriangle, tone: 'red',
         title: `Overdue return · ${b.id}`,
         sub: `${b.customerName} · was due ${formatDate(b.returnDate)}`,
-        to: `/admin/bookings?q=${b.id}`,
+        to: `/admin/bookings?highlight=${b.id}`,
       })),
     ...bookings
       .filter((b) => b.status === 'active' && b.returnDate === today)
@@ -128,7 +149,7 @@ export default function AdminLayout() {
         key: `return-${b.id}`, icon: CarFront, tone: 'green',
         title: `Return due today · ${b.id}`,
         sub: `${b.customerName} · check the vehicle back in`,
-        to: `/admin/bookings?q=${b.id}`,
+        to: `/admin/bookings?highlight=${b.id}`,
       })),
     ...(messages || [])
       .filter((m) => !m.read)
@@ -150,6 +171,24 @@ export default function AdminLayout() {
     setNotifSel(new Set())
   }
 
+  const q = navQuery.trim().toLowerCase()
+  const navResults = q
+    ? NAV_ITEMS.filter((item) => `${item.label} ${item.desc} ${item.keywords}`.toLowerCase().includes(q))
+    : NAV_ITEMS
+  const goTo = (to) => {
+    setNavRecent((prev) => {
+      const next = [to, ...prev.filter((p) => p !== to)].slice(0, 4)
+      try { localStorage.setItem('ksr:nav-recent', JSON.stringify(next)) } catch {}
+      return next
+    })
+    navigate(to)
+    setNavQuery('')
+    setNavOpen(false)
+  }
+  const recentItems = NAV_ITEMS.filter((item) => navRecent.includes(item.to))
+    .sort((a, b) => navRecent.indexOf(a.to) - navRecent.indexOf(b.to))
+  const otherItems = q ? navResults : NAV_ITEMS.filter((item) => !navRecent.includes(item.to))
+
   return (
     <div className={`admin-shell ${collapsed || autoCollapse ? 'sidebar-compact' : ''}`}>
       <Sidebar open={open} onClose={() => setOpen(false)} collapsed={collapsed} autoCollapse={autoCollapse} onToggle={toggleSidebar} />
@@ -158,7 +197,56 @@ export default function AdminLayout() {
           <button type="button" className="btn-icon admin-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={20} />
           </button>
-          <span className="admin-topbar-title">{titles[pathname] || 'Admin'}</span>
+          <div className="admin-nav-search" ref={navSearchRef}>
+            <Search size={15} />
+            <input
+              type="text"
+              className="admin-nav-input"
+              placeholder="Search sections..."
+              value={navQuery}
+              onChange={(e) => { setNavQuery(e.target.value); setNavOpen(true) }}
+              onFocus={() => setNavOpen(true)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && navResults.length) goTo(navResults[0].to) }}
+              aria-label="Search admin sections"
+            />
+            {navOpen && (
+              <div className="admin-nav-results" role="listbox">
+                {q && navResults.length === 0 ? (
+                  <p className="admin-nav-empty muted small">No matching sections</p>
+                ) : (
+                  <>
+                    {!q && recentItems.length > 0 && (
+                      <>
+                        <p className="admin-nav-section">Recent</p>
+                        {recentItems.map((item) => (
+                          <button key={`r-${item.to}`} type="button" className="admin-nav-item" role="option" onClick={() => goTo(item.to)}>
+                            <strong>{item.label}</strong>
+                            <span>{item.desc}</span>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                    {otherItems.length > 0 && (
+                      <>
+                        {!q && recentItems.length > 0 && (
+                        <>
+                          <div className="admin-nav-divider" role="separator" />
+                          <p className="admin-nav-section">All sections</p>
+                        </>
+                      )}
+                        {otherItems.map((item) => (
+                          <button key={item.to} type="button" className="admin-nav-item" role="option" onClick={() => goTo(item.to)}>
+                            <strong>{item.label}</strong>
+                            <span>{item.desc}</span>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
           <details className={`admin-notif ${unseen.length ? 'has-unseen' : ''}`} ref={notifRef}>
             <summary aria-label={`Notifications${unseen.length ? ` (${unseen.length})` : ''}`}>
               <Bell size={17} />
@@ -208,7 +296,7 @@ export default function AdminLayout() {
                         })}
                         aria-label={`Select ${n.title}`}
                       />
-                      <Link to={n.to} className="admin-notif-item" onClick={() => { markSeen(n.key); closeNotif() }}>
+                      <Link to={n.to} className="admin-notif-item" onClick={() => { if (!n.keepOnClick) markSeen(n.key); closeNotif() }}>
                         <span className={`admin-notif-icon tone-${n.tone}`}><Icon size={15} /></span>
                         <span className="admin-notif-text">
                           <strong>{n.title}</strong>

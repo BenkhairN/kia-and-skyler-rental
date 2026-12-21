@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clock, MapPin, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CarFront, Clock, KeyRound, MapPin, Phone, ShieldCheck } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import { highlights } from '../../data/site'
 import CarImage from '../../components/ui/CarImage'
@@ -9,14 +9,17 @@ import FeatureIcon from '../../components/ui/FeatureIcon'
 
 const steps = [
   {
+    icon: CarFront,
     title: 'Choose your vehicle',
     text: 'Browse our cars and pick the one that fits your trip, from compact sedans to 8-seat vans.',
   },
   {
+    icon: CalendarCheck,
     title: 'Request your dates',
     text: 'Tell us when and where you need it. We confirm by phone or email, usually within the hour.',
   },
   {
+    icon: KeyRound,
     title: 'We deliver, you drive',
     text: 'We meet you at the airport, cruise port, or hotel with a clean car and keys in hand.',
   },
@@ -139,7 +142,7 @@ export default function Home() {
           <div className="steps">
             {steps.map((s, i) => (
               <Reveal key={s.title} className="step card" delay={i * 110}>
-                <div className="step-num">{i + 1}</div>
+                <s.icon size={26} className="step-icon" />
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </Reveal>

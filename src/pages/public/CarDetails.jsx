@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Check, Clock, Gauge, Palette, Settings2, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import CarImage from '../../components/ui/CarImage'
+import AvailabilityCalendar from '../../components/cars/AvailabilityCalendar'
 import Badge from '../../components/ui/Badge'
 import { carDisplayStatus, formatCurrency } from '../../utils/format'
 import NotFound from './NotFound'
@@ -103,6 +104,9 @@ export default function CarDetails() {
               <li><UserRound size={18} /> Drivers must be {settings.minAge} or older</li>
               <li><Clock size={18} /> Pick up and drop off included</li>
             </ul>
+
+            <h3 className="avail-title">Availability</h3>
+            <AvailabilityCalendar bookings={bookings} carId={car.id} />
 
             <Link
               to={`/book?car=${car.id}`}

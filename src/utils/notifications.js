@@ -1,11 +1,32 @@
 const KEY = 'ksr:notif-seen'
+const TRACK_KEY = 'ksr:notif-tracked'
 const EVENT = 'ksr:notif-seen'
 
-export const getSeen = () => {
+const load = (key) => {
   try {
-    return new Set(JSON.parse(localStorage.getItem(KEY) || '[]'))
+    return new Set(JSON.parse(localStorage.getItem(key) || '[]'))
   } catch {
     return new Set()
+  }
+}
+
+export const getSeen = () => load(KEY)
+
+export const getTracked = () => load(TRACK_KEY)
+
+export const trackBookings = (ids) => {
+  const tracked = getTracked()
+  let changed = false
+  ids.forEach((id) => {
+    if (!tracked.has(id)) {
+      tracked.add(id)
+      changed = true
+    }
+  })
+  if (changed) {
+    try {
+      localStorage.setItem(TRACK_KEY, JSON.stringify([...tracked].slice(-500)))
+    } catch {}
   }
 }
 

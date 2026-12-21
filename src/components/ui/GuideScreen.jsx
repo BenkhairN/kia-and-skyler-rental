@@ -24,10 +24,6 @@ export default function GuideScreen({ title, areas, onSelect }) {
       <header className="guide-replica-header">
         <div><h3>{title}</h3><p className="muted small">{title === 'Vehicles' ? '3 cars in your list.' : 'Interactive preview · Sample data'}</p></div>
         <div className="guide-replica-actions">
-          {title === 'Vehicles' && control(0, <><Plus size={15} />Add vehicle</>, 'btn btn-gold btn-sm')}
-          {title === 'Bookings' && control(0, <><Plus size={15} />New booking</>, 'btn btn-gold btn-sm')}
-          {title === 'History' && <>{control(1, <>Past 6 months <ChevronRight size={12} /></>, 'select guide-inline-select')}{control(3, <><Download size={15} />Export PDF</>, 'btn btn-gold btn-sm')}{control(5, <><Trash2 size={15} />Delete (2)</>, 'btn btn-danger btn-sm')}</>}
-          {title === 'Calendar' && control(0, 'This month')}
           {title === 'Settings' ? control(3, <span className="avatar avatar-sm">A</span>, 'guide-cell-button') : <span className="avatar avatar-sm" aria-hidden="true">A</span>}
         </div>
       </header>
@@ -43,21 +39,21 @@ export default function GuideScreen({ title, areas, onSelect }) {
       </>}
 
       {title === 'Vehicles' && <section className="card guide-replica-table">
-        <div className="toolbar">{search(1, 'Search model or color')}{control(1, <>All statuses <ChevronRight size={12} /></>, 'select guide-inline-select')}<span className="muted small">3 shown</span></div>
+        <div className="toolbar">{search(1, 'Search model or color')}{control(1, <>All statuses <ChevronRight size={12} /></>, 'select guide-inline-select')}<span className="toolbar-right"><span className="muted small">3 shown</span>{control(0, <><Plus size={15} />Add vehicle</>, 'btn btn-gold btn-sm')}</span></div>
         <div className="table-wrap"><table className="table"><thead><tr><th>Vehicle</th><th>Category</th><th>Seats</th><th>Rate</th><th>Status</th><th>Actions</th></tr></thead><tbody>{vehicles.map(([name, details, category, seats, rate], row) => <tr key={name}><td><span className="cell-vehicle guide-vehicle-cell"><span className="guide-vehicle-thumb"><CarFront size={28} /></span><span><strong>{name}</strong><span className="muted small">{details}</span></span></span></td><td className="td-muted">{category}</td><td className="td-muted">{seats}</td><td className="td-strong">{rate}<span className="muted small">/day</span></td><td>{status(row === 2 ? 3 : 2, row !== 2)}</td><td><span className="row-actions">{control(4, <Pencil size={16} />, 'btn-icon')}{control(5, <Trash2 size={16} />, 'btn-icon')}</span></td></tr>)}</tbody></table></div>
       </section>}
 
-      {title === 'Bookings' && <section className="card guide-replica-table"><div className="toolbar">{search(1, 'Search reference, customer or vehicle')}{control(1, 'All years', 'select guide-inline-select')}{control(1, 'All · Pending · Confirmed · Completed', 'chip')}</div>{bookingRows()}<div className="guide-replica-note">{control(4, 'Overlapping dates — check booking', 'btn btn-outline btn-sm')}</div></section>}
+      {title === 'Bookings' && <section className="card guide-replica-table"><div className="toolbar">{search(1, 'Search reference, customer or vehicle')}{control(1, 'All years', 'select guide-inline-select')}{control(1, 'All · Pending · Confirmed · Completed', 'chip')}<span className="toolbar-right">{control(0, <><Plus size={15} />New booking</>, 'btn btn-gold btn-sm')}</span></div>{bookingRows()}<div className="guide-replica-note">{control(4, 'Overlapping dates — check booking', 'btn btn-outline btn-sm')}</div></section>}
 
-      {title === 'History' && <section className="card guide-replica-table"><div className="guide-panel-heading">{control(2, '2 completed bookings · $420 total', 'guide-cell-button')}</div>{bookingRows(true)}</section>}
+      {title === 'History' && <section className="card guide-replica-table"><div className="toolbar">{control(1, <>Past 6 months <ChevronRight size={12} /></>, 'select guide-inline-select')}<span className="toolbar-right">{control(5, <><Trash2 size={15} />Delete (2)</>, 'btn btn-danger btn-sm')}{control(3, <><Download size={15} />Export PDF</>, 'btn btn-gold btn-sm')}</span></div><div className="guide-panel-heading">{control(2, '2 completed bookings · $420 total', 'guide-cell-button')}</div>{bookingRows(true)}</section>}
 
       {title === 'Calendar' && <section className="card card-pad">
-        <div className="guide-calendar-toolbar">{control(0, <ChevronLeft size={18} />, 'btn-icon')}<strong>December</strong>{control(0, <ChevronRight size={18} />, 'btn-icon')}{control(1, '● Pending　● Confirmed　● Completed', 'guide-cell-button')}</div>
+        <div className="guide-calendar-toolbar">{control(0, <ChevronLeft size={18} />, 'btn-icon')}<strong>December</strong>{control(0, <ChevronRight size={18} />, 'btn-icon')}{control(1, '● Pending　● Confirmed　● Completed', 'guide-cell-button')}{control(0, 'This month', 'btn btn-outline btn-sm')}</div>
         <div className="guide-calendar-week">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <span key={day}>{day}</span>)}</div>
         <div className="guide-calendar-grid">{Array.from({ length: 21 }, (_, i) => <div key={i}><span>{i + 1}</span>{i >= 9 && i <= 12 && control(2, 'Sample Guest', 'guide-calendar-booking')}{i === 11 && control(3, '+2 more', 'guide-cell-button small')}</div>)}</div>
       </section>}
 
-      {title === 'Customers' && <>{search(0, 'Search customers')}<div className="guide-customer-grid">{[0, 1].map((i) => <article className="card card-pad" key={i}>{control(1, <>{customer(i ? 'Sample Renter' : 'Sample Guest')}<span className="muted small">Last rental Dec 10</span></>, 'guide-customer-button')}<div className="guide-customer-totals">{control(1, <>Bookings <strong>3</strong></>, 'guide-cell-button')}{control(2, <>Total spent <strong>$420</strong></>, 'guide-cell-button')}</div><p className="muted small">guest@example.com</p></article>)}</div></>}
+      {title === 'Customers' && <section className="card guide-replica-table"><div className="toolbar">{search(0, 'Search customers')}<span className="toolbar-right muted small">2 shown</span></div><div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th>Bookings</th><th>Total spent</th><th>Last rental</th></tr></thead><tbody>{[0, 1].map((i) => <tr key={i}><td>{control(1, customer(i ? 'Sample Renter' : 'Sample Guest'), 'guide-cell-button')}</td><td className="td-muted">(242) 555-0100</td><td className="td-muted">guest@example.com</td><td className="td-muted">3</td><td>{control(2, '$420', 'guide-cell-button td-strong')}</td><td className="td-muted">Dec 10</td></tr>)}</tbody></table></div></section>}
 
       {title === 'Feedback' && <div className="guide-feedback-list">{[0, 1].map((i) => <article className="card card-pad" key={i}><div className="guide-panel-heading">{control(0, <strong>Sample Guest</strong>, 'guide-cell-button')}{control(1, i ? 'Read' : '● Unread', 'badge badge-warning')}</div>{control(0, 'Great experience! Thank you for the rental.', 'guide-cell-button')}{control(2, '★★★★★ · guest@example.com', 'guide-cell-button gold-text')}{control(3, <Trash2 size={16} />, 'btn-icon')}</article>)}</div>}
 

@@ -70,7 +70,6 @@ export default function Calendar() {
           <h1>Calendar</h1>
           <p>Which vehicle is out on which day. Click a booking to open it in the bookings list.</p>
         </div>
-        <button type="button" className="btn btn-outline" onClick={goToday}>This month</button>
       </header>
 
       <section className="card card-pad">
@@ -90,6 +89,7 @@ export default function Calendar() {
             <span><i className="cal-dot st-active" /> Picked up</span>
             <span><i className="cal-dot st-completed" /> Completed</span>
           </div>
+          <button type="button" className="btn btn-outline btn-sm" onClick={goToday}>This month</button>
         </div>
 
         <div className="cal-weekdays">

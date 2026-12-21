@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Mail, Phone, Search, Users } from 'lucide-react'
+import { Search, Users } from 'lucide-react'
 import { useData } from '../../context/DataContext'
 import EmptyState from '../../components/ui/EmptyState'
 import { formatCurrency, formatDate, initials } from '../../utils/format'
@@ -39,39 +39,53 @@ export default function Customers() {
           <h1>Customers</h1>
           <p>{customers.length} customers from your booking history.</p>
         </div>
-        <div className="input-icon" style={{ minWidth: 280 }}>
-          <Search size={16} />
-          <input className="input" placeholder="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
       </header>
 
-      {customers.length === 0 ? (
-        <div className="card">
+      <section className="card">
+        <div className="toolbar">
+          <div className="input-icon">
+            <Search size={16} />
+            <input className="input" placeholder="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+          <span className="toolbar-right">{customers.length} shown</span>
+        </div>
+
+        {customers.length === 0 ? (
           <EmptyState icon={Users} title="No customers yet" text="Customers appear here automatically once bookings come in." />
-        </div>
-      ) : (
-        <div className="customer-grid">
-          {customers.map((c) => (
-            <article key={c.key} className="customer-card card">
-              <header>
-                <div className="avatar">{initials(c.name)}</div>
-                <div>
-                  <strong>{c.name}</strong>
-                  <span>Last rental {formatDate(c.lastDate)}</span>
-                </div>
-              </header>
-              <div className="customer-meta">
-                <div><span>Bookings</span><strong>{c.bookings}</strong></div>
-                <div><span>Total spent</span><strong className="gold-text">{formatCurrency(c.spent)}</strong></div>
-              </div>
-              <div className="customer-contact">
-                <div><Phone size={14} /> {c.phone || '-'}</div>
-                <div><Mail size={14} /> {c.email || '-'}</div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Bookings</th>
+                  <th>Total spent</th>
+                  <th>Last rental</th>
+                </tr>
+              </thead>
+              <tbody>
+                {customers.map((c) => (
+                  <tr key={c.key}>
+                    <td>
+                      <div className="cell-person">
+                        <div className="avatar avatar-sm">{initials(c.name)}</div>
+                        <strong>{c.name}</strong>
+                      </div>
+                    </td>
+                    <td className="td-muted">{c.phone || '-'}</td>
+                    <td className="td-muted">{c.email || '-'}</td>
+                    <td className="td-muted">{c.bookings}</td>
+                    <td className="td-strong">{formatCurrency(c.spent)}</td>
+                    <td className="td-muted">{formatDate(c.lastDate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </>
   )
 }

@@ -137,27 +137,29 @@ export default function History() {
           <h1>History</h1>
           <p>{filtered.length} completed bookings · {formatCurrency(totalRevenue)} total</p>
         </div>
-        <div className="flex gap-2">
-          {selected.size > 0 && (
-            <button type="button" className="btn btn-danger" onClick={requestDelete} disabled={pendingDelete.length > 0}>
-              <Trash2 size={16} />
-              Delete ({selected.size})
-            </button>
-          )}
-          <select className="select" value={period} onChange={changePeriod} disabled={pendingDelete.length > 0} aria-label="Filter by period">
-            <option value="6m">Past 6 months</option>
-            {years.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
-          <button type="button" className="btn btn-gold" onClick={exportPdf} disabled={!filtered.length}>
-            <Download size={16} />
-            Export PDF
-          </button>
-        </div>
       </header>
 
       {deleteReport && <p className="card card-pad mb-4" role="status">{deleteReport}</p>}
 
       <section className="card">
+        <div className="toolbar">
+          <select className="select" value={period} onChange={changePeriod} disabled={pendingDelete.length > 0} aria-label="Filter by period">
+            <option value="6m">Past 6 months</option>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <span className="toolbar-right">
+            {selected.size > 0 && (
+              <button type="button" className="btn btn-danger btn-sm" onClick={requestDelete} disabled={pendingDelete.length > 0}>
+                <Trash2 size={15} />
+                Delete ({selected.size})
+              </button>
+            )}
+            <button type="button" className="btn btn-gold btn-sm" onClick={exportPdf} disabled={!filtered.length}>
+              <Download size={15} />
+              Export PDF
+            </button>
+          </span>
+        </div>
         {filtered.length === 0 ? (
           <EmptyState icon={HistoryIcon} title="No completed bookings" text="Bookings appear here once they are marked completed." />
         ) : (

@@ -1,8 +1,7 @@
-import { useState } from 'react'
-import { NavLink, Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { CalendarCheck, CalendarDays, CarFront, ExternalLink, History, Inbox, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users, X } from 'lucide-react'
 import Logo from '../ui/Logo'
-import { useData } from '../../context/DataContext'
 
 const items = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -22,9 +21,27 @@ export default function Sidebar({ open, onClose, collapsed, autoCollapse, onTogg
     if (autoCollapse) setManualCompact(!compact)
     else onToggle()
   }
-  const { bookings, messages } = useData()
-  const pending = bookings.filter((b) => b.status === 'pending').length
-  const unread = (messages || []).filter((m) => !m.read).length
+  const navRef = useRef(null)
+  const { pathname } = useLocation()
+  const [pill, setPill] = useState({ top: 0, height: 0, visible: false })
+
+  useEffect(() => {
+    const update = () => {
+      const active = navRef.current && navRef.current.querySelector('.sidebar-link.active')
+      if (active) {
+        setPill({ top: active.offsetTop, height: active.offsetHeight, visible: true })
+      } else {
+        setPill((p) => ({ ...p, visible: false }))
+      }
+    }
+    update()
+    const t = setTimeout(update, 250)
+    window.addEventListener('resize', update)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('resize', update)
+    }
+  }, [pathname, compact])
 
   return (
     <>
@@ -45,7 +62,16 @@ export default function Sidebar({ open, onClose, collapsed, autoCollapse, onTogg
           </button>
         </div>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" ref={navRef}>
+          <span
+            className="sidebar-pill"
+            aria-hidden="true"
+            style={{
+              transform: `translateY(${pill.top}px)`,
+              height: pill.height,
+              opacity: pill.visible ? 1 : 0,
+            }}
+          />
           <span className="sidebar-section">Manage</span>
           {items.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -59,8 +85,6 @@ export default function Sidebar({ open, onClose, collapsed, autoCollapse, onTogg
             >
               <Icon size={18} />
               <span className="sidebar-label">{label}</span>
-              {label === 'Bookings' && pending > 0 && <span className="sidebar-count">{pending}</span>}
-              {label === 'Feedback' && unread > 0 && <span className="sidebar-count">{unread}</span>}
             </NavLink>
           ))}
 
