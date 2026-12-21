@@ -146,7 +146,7 @@ export default function Booking() {
               <strong className="ref">{confirmation.id}</strong>
               <span className="small muted">Keep this to check your booking status or when you call us.</span>
             </div>
-            <button type="button" className="btn btn-outline btn-sm ref-copy" onClick={copyRef}>
+            <button type="button" className="btn btn-ghost btn-sm ref-copy" onClick={copyRef}>
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? 'Copied' : 'Copy reference'}
             </button>
@@ -158,7 +158,7 @@ export default function Booking() {
             </div>
 
             <div className="flex gap-3 wrap mt-6" style={{ justifyContent: 'center' }}>
-              <Link to={`/booking-status?ref=${confirmation.id}`} className="btn btn-outline">
+              <Link to={`/booking-status?ref=${confirmation.id}`} className="btn btn-ghost">
                 <Search size={16} />
                 Check booking status
               </Link>
@@ -170,7 +170,7 @@ export default function Booking() {
                 href={`https://wa.me/${(settings.phoneHref || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! I just booked ${confirmation.id} - ${confirmation.car.name} (${formatDate(form.pickupDate)} to ${formatDate(form.returnDate)}).`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-outline"
+                className="btn btn-ghost"
               >
                 <MessageCircle size={16} />
                 WhatsApp us
